@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <title>HairFlow Premium — Luxury Long Hair Creator Network</title>
+
+  <!-- Tailwind (Play CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            neon: '#FF0050',
+            'neon-soft': '#ff4d85',
+            gold: '#D4AF37',
+            'gold-soft': '#f5d77a',
+            base: '#050505',
+            panel: '#0d0d0f',
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root { color-scheme: dark; }
+    html, body { background:#050505; color:#f5f5f7; overscroll-behavior-y:none; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'Inter', sans-serif; }
+    * { -webkit-tap-highlight-color: transparent; }
+
+    .text-glow-neon { text-shadow:0 0 12px rgba(255,0,80,.65); }
+    .text-glow-gold { text-shadow:0 0 12px rgba(212,175,55,.6); }
+    .glow-neon { box-shadow:0 0 18px rgba(255,0,80,.55), 0 0 40px rgba(255,0,80,.25); }
+    .glow-gold { box-shadow:0 0 18px rgba(212,175,55,.55), 0 0 40px rgba(212,175,55,.25); }
+
+    .gradient-gold { background:linear-gradient(135deg,#f5d77a 0%,#D4AF37 45%,#8a6d1f 100%); }
+    .gradient-neon { background:linear-gradient(135deg,#ff4d85 0%,#FF0050 50%,#b30038 100%); }
+    .text-gradient-gold { background:linear-gradient(135deg,#f5d77a 0%,#D4AF37 50%,#b8901f 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .text-gradient-neon { background:linear-gradient(135deg,#ff4d85 0%,#FF0050 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+    .scrollbar-none::-webkit-scrollbar { display:none; }
+    .scrollbar-none { scrollbar-width:none; -ms-overflow-style:none; }
+
+    .snap-feed { scroll-snap-type:y mandatory; }
+    .snap-card { scroll-snap-align:start; scroll-snap-stop:always; }
+
+    .hf-scroll::-webkit-scrollbar { width:5px; }
+    .hf-scroll::-webkit-scrollbar-thumb { background:rgba(255,0,80,.45); border-radius:999px; }
+    .hf-scroll::-webkit-scrollbar-track { background:transparent; }
+
+    @keyframes floatUp { 0%{transform:translateY(0) scale(.6);opacity:0} 20%{opacity:1;transform:translateY(-10px) scale(1)} 100%{transform:translateY(-130px) scale(1.25);opacity:0} }
+    .anim-float-up { animation:floatUp 2s ease-out forwards; }
+    @keyframes heartPop { 0%{transform:scale(0) rotate(-15deg);opacity:0} 15%{transform:scale(1.25) rotate(5deg);opacity:1} 45%{transform:scale(1) rotate(0)} 80%{opacity:1} 100%{transform:scale(1.4) translateY(-70px);opacity:0} }
+    .anim-heart { animation:heartPop 1s ease-out forwards; }
+    @keyframes livePulse { 0%{box-shadow:0 0 0 0 rgba(255,0,80,.55)} 70%{box-shadow:0 0 0 14px rgba(255,0,80,0)} 100%{box-shadow:0 0 0 0 rgba(255,0,80,0)} }
+    .anim-live-dot { animation:livePulse 1.6s infinite; }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    .anim-shimmer { background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.12) 37%,rgba(255,255,255,.04) 63%); background-size:200% 100%; animation:shimmer 1.4s ease infinite; }
+    @keyframes slideUp { from{transform:translateY(100%);opacity:.6} to{transform:translateY(0);opacity:1} }
+    .anim-slide-up { animation:slideUp .3s ease-out; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    .anim-fade-in { animation:fadeIn .25s ease-out; }
+
+    .fade-in { animation:fadeIn .3s ease-out; }
+    video { background:#000; }
+    .hidden-x { display:none !important; }
+  </style>
+</head>
+<body class="bg-base text-white antialiased">
+
+  <!-- ============ BOOT SCREEN ============ -->
+  <div id="bootScreen" class="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-4 bg-base">
+    <div class="relative h-20 w-20 rounded-2xl overflow-hidden glow-neon">
+      <img src="/assets/logo.png" alt="HairFlow Premium" class="w-full h-full object-cover" />
+    </div>
+    <div class="flex items-center gap-2 text-sm text-white/50">
+      <svg class="h-4 w-4 animate-spin text-neon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      Loading HairFlow Premium…
+    </div>
+  </div>
+
+  <!-- ============ APP ROOT ============ -->
+  <div id="app" class="hidden-x"></div>
+
+  <!-- ============ TOASTS ============ -->
+  <div id="toasts" class="fixed top-3 inset-x-0 z-[300] flex flex-col items-center gap-2 px-4 pointer-events-none"></div>
+
+  <!-- ============ TEMPLATES (rendered by JS) ============ -->
+
+  <!-- AUTH SCREEN -->
+  <template id="tpl-auth">
+    <div class="relative min-h-screen w-full overflow-y-auto hf-scroll bg-base">
+      <div class="pointer-events-none fixed inset-0 overflow-hidden">
+        <div id="loginBgLayer" class="absolute inset-0 bg-cover bg-center transition-opacity duration-700" style="opacity:0;"></div>
+        <div class="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-neon/20 blur-[120px]"></div>
+        <div class="absolute top-1/3 -right-40 h-96 w-96 rounded-full bg-gold/15 blur-[120px]"></div>
+      </div>
+      <div class="relative z-10 mx-auto max-w-md px-5 py-10 min-h-screen flex flex-col">
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="relative h-14 w-14 rounded-xl overflow-hidden glow-neon"><img src="/assets/logo.png" class="w-full h-full object-cover" alt=""/></div>
+            <div class="text-2xl font-bold leading-none"><span class="text-gradient-neon">Hair</span><span class="text-gradient-gold">Flow</span> <span class="text-white/60 font-normal text-lg">Premium</span></div>
+          </div>
+          <p class="mt-3 text-sm text-white/50 max-w-xs">The luxury network for long-hair creators. Showcase, stream & earn.</p>
+        </div>
+
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-white/[.04] border border-white/10 mb-5" id="authModeToggle">
+          <button data-mode="login" class="auth-mode-btn py-2.5 rounded-xl text-sm font-medium transition">Sign In</button>
+          <button data-mode="register" class="auth-mode-btn py-2.5 rounded-xl text-sm font-medium transition">Join Now</button>
+        </div>
+
+        <form id="authForm" class="space-y-3.5">
+          <div id="googleBtnWrap">
+            <button type="button" id="googleBtn" class="w-full rounded-2xl bg-white text-black py-3 font-semibold flex items-center justify-center gap-2 hover:bg-white/90 transition">
+              <svg class="h-5 w-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+              Continue with Google
+            </button>
+            <div class="flex items-center gap-3 my-3.5"><div class="flex-1 h-px bg-white/10"></div><span class="text-xs text-white/40">or</span><div class="flex-1 h-px bg-white/10"></div></div>
+          </div>
+
+          <div class="relative"><div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" id="emailIcon"></div><input id="authEmail" type="email" placeholder="Email address" required class="w-full rounded-xl bg-white/[.04] border border-white/10 focus:border-neon focus:bg-white/[.06] outline-none pl-10 pr-4 py-3 text-sm transition"/></div>
+          <div class="relative"><div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" id="passIcon"></div><input id="authPass" type="password" placeholder="Password" required class="w-full rounded-xl bg-white/[.04] border border-white/10 focus:border-neon focus:bg-white/[.06] outline-none pl-10 pr-4 py-3 text-sm transition"/></div>
+
+          <div id="registerFields" class="hidden-x space-y-3.5">
+            <div class="relative"><div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" id="userIcon"></div><input id="authUsername" placeholder="Username" class="w-full rounded-xl bg-white/[.04] border border-white/10 focus:border-neon outline-none pl-10 pr-4 py-3 text-sm transition"/></div>
+            <div class="relative"><div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" id="nameIcon"></div><input id="authDisplay" placeholder="Display name" class="w-full rounded-xl bg-white/[.04] border border-white/10 focus:border-neon outline-none pl-10 pr-4 py-3 text-sm transition"/></div>
+            <div>
+              <label class="text-xs text-white/50 mb-1.5 block">Gender — affects live-stream earning eligibility</label>
+              <div class="grid grid-cols-3 gap-2" id="genderPicker">
+                <button type="button" data-g="female" class="gender-btn py-2.5 rounded-xl text-sm font-medium border border-white/10 bg-white/[.03] transition">Female</button>
+                <button type="button" data-g="male" class="gender-btn py-2.5 rounded-xl text-sm font-medium border border-white/10 bg-white/[.03] transition">Male</button>
+                <button type="button" data-g="other" class="gender-btn py-2.5 rounded-xl text-sm font-medium border border-white/10 bg-white/[.03] transition">Other</button>
+              </div>
+              <p id="genderNote" class="mt-1.5 text-[11px] text-gold/80 hidden-x">Note: only female creators earn from live-stream gifts.</p>
+            </div>
+
+            <div class="rounded-2xl border border-white/10 bg-white/[.03] p-4">
+              <div class="flex items-center gap-2 mb-2"><svg class="h-4 w-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="text-sm font-medium">Live Selfie Verification</span></div>
+              <p class="text-xs text-white/50 mb-3">We capture a live selfie via your camera to verify you're a real person. Stored securely on Cloudinary & linked to your profile.</p>
+              <div class="relative aspect-square w-full max-w-[220px] mx-auto rounded-2xl overflow-hidden bg-black border border-white/10">
+                <img id="selfiePreview" alt="" class="hidden-x w-full h-full object-cover"/>
+                <video id="selfieVideo" playsinline muted class="hidden-x w-full h-full object-cover" style="transform:scaleX(-1)"></video>
+                <div id="selfiePlaceholder" class="w-full h-full flex flex-col items-center justify-center gap-2 text-white/40"><svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="text-xs">Camera off</span></div>
+                <canvas id="selfieCanvas" class="hidden-x"></canvas>
+              </div>
+              <p id="cameraError" class="hidden-x mt-2 text-xs text-red-400 text-center"></p>
+              <div class="mt-3 flex gap-2 justify-center">
+                <button type="button" id="selfieOpen" class="flex items-center gap-2 rounded-full bg-white/5 border border-white/10 px-4 py-2 text-sm hover:border-neon/50">Open Camera</button>
+                <button type="button" id="selfieCapture" class="hidden-x flex items-center gap-2 rounded-full gradient-neon px-5 py-2 text-sm font-medium glow-neon">Capture</button>
+                <button type="button" id="selfieRetake" class="hidden-x flex items-center gap-2 rounded-full bg-white/5 border border-white/10 px-4 py-2 text-sm hover:border-neon/50">Retake</button>
+              </div>
+            </div>
+
+            <button type="button" id="ageConfirm" class="w-full flex items-start gap-3 text-left rounded-xl border border-white/10 bg-white/[.03] p-3">
+              <div id="ageBox" class="mt-0.5 h-5 w-5 rounded-md border border-white/20 flex items-center justify-center shrink-0"></div>
+              <span class="text-xs text-white/50">I confirm I am at least <b class="text-white">18 years old</b> and agree to the HairFlow Premium Terms & Community Guidelines.</span>
+            </button>
+          </div>
+
+          <button type="submit" id="authSubmit" class="w-full rounded-2xl gradient-neon py-3.5 font-semibold text-white glow-neon disabled:opacity-60 flex items-center justify-center gap-2 mt-2">Sign In</button>
+        </form>
+
+        <div class="mt-auto pt-8 text-center text-[11px] text-white/40">HairFlow Premium · 18+ platform · Creator monetization</div>
+      </div>
+    </div>
+  </template>
+
+  <!-- MAIN SHELL -->
+  <template id="tpl-shell">
+    <div id="viewRoot" class="h-[100dvh] w-full bg-base overflow-hidden relative"></div>
+    <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-50 border-t border-white/10 bg-[#070708]/90 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
+      <div class="mx-auto max-w-md grid grid-cols-5 h-16">
+        <button data-view="feed" class="nav-btn flex flex-col items-center justify-center gap-1 relative"><span class="nav-indicator absolute top-0 h-0.5 w-8 rounded-full bg-neon glow-neon hidden-x"></span><svg class="nav-ico h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="nav-lbl text-[10px] font-medium">Home</span></button>
+        <button data-view="live" class="nav-btn flex flex-col items-center justify-center gap-1 relative"><span class="nav-indicator absolute top-0 h-0.5 w-8 rounded-full bg-neon glow-neon hidden-x"></span><svg class="nav-ico h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg><span class="nav-lbl text-[10px] font-medium">Live</span></button>
+        <button data-view="upload" class="nav-btn flex flex-col items-center justify-center gap-1 relative"><span class="nav-indicator absolute top-0 h-0.5 w-8 rounded-full bg-neon glow-neon hidden-x"></span><svg class="nav-ico h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg><span class="nav-lbl text-[10px] font-medium">Upload</span></button>
+        <button data-view="wallet" class="nav-btn flex flex-col items-center justify-center gap-1 relative"><span class="nav-indicator absolute top-0 h-0.5 w-8 rounded-full bg-neon glow-neon hidden-x"></span><svg class="nav-ico h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span class="nav-lbl text-[10px] font-medium">Wallet</span></button>
+        <button data-view="profile" class="nav-btn flex flex-col items-center justify-center gap-1 relative"><span class="nav-indicator absolute top-0 h-0.5 w-8 rounded-full bg-neon glow-neon hidden-x"></span><svg class="nav-ico h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg><span class="nav-lbl text-[10px] font-medium">Profile</span></button>
+      </div>
+      <button id="adminBtn" class="hidden-x absolute -top-2 right-3 -translate-y-full flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500/20 to-yellow-600/20 border border-gold/40 px-3 py-1.5 text-xs text-gold hover:glow-gold transition"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin</button>
+    </nav>
+  </template>
+
+  <!-- ============ SAFETY FALLBACK (non-module, always parses) ============ -->
+  <script>
+    window.__bootHidden = false;
+    window.__hideBoot = function() {
+      if (window.__bootHidden) return;
+      window.__bootHidden = true;
+      var b = document.getElementById('bootScreen');
+      if (b) b.style.display = 'none';
+    };
+    // If the main script fails to load Firebase within 8s, show a helpful message
+    setTimeout(function() {
+      if (window.__bootHidden) return;
+      window.__hideBoot();
+      var app = document.getElementById('app');
+      if (app && app.classList.contains('hidden-x')) {
+        app.classList.remove('hidden-x');
+        app.innerHTML = '<div style="padding:80px 20px;text-align:center;color:#f5f5f7">' +
+          '<p style="font-size:22px;font-weight:800;background:linear-gradient(135deg,#ff4d85,#D4AF37);-webkit-background-clip:text;background-clip:text;color:transparent">HairFlow Premium</p>' +
+          '<p style="color:rgba(255,255,255,0.5);font-size:13px;margin-top:16px">Loading services… please check your connection and refresh.</p>' +
+          '<button onclick="location.reload()" style="margin-top:20px;padding:10px 28px;border-radius:12px;background:linear-gradient(135deg,#ff4d85,#FF0050);color:#fff;border:none;font-size:14px;font-weight:600;cursor:pointer">Refresh</button></div>';
+      }
+    }, 8000);
+  </script>
+
+  <!-- ============ APP SCRIPT ============ -->
+  <script>
+    (async function() {
+      function hideBoot() {
+        if (window.__bootHidden) return;
+        window.__bootHidden = true;
+        var b = document.getElementById('bootScreen');
+        if (b) b.style.display = 'none';
+      }
+      window.forceHideBoot = hideBoot;
+
+      try {
+        /* ============ Load Firebase SDK ============ */
+        await new Promise(function(resolve, reject) {
+          var s1 = document.createElement('script');
+          s1.src = 'https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js';
+          s1.onload = resolve; s1.onerror = reject;
+          document.head.appendChild(s1);
+        });
+        await new Promise(function(resolve, reject) {
+          var s2 = document.createElement('script');
+          s2.src = 'https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js';
+          s2.onload = resolve; s2.onerror = reject;
+          document.head.appendChild(s2);
+        });
+        await new Promise(function(resolve, reject) {
+          var s3 = document.createElement('script');
+          s3.src = 'https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js';
+          s3.onload = resolve; s3.onerror = reject;
+          document.head.appendChild(s3);
+        });
+
+        /* ============ Firebase config ============ */
+        var firebaseConfig = {
+          apiKey: "AIzaSyAn97GcUrlfYkEWAU1md6NUV6Ja4GEKM-w",
+          authDomain: "hair-1846f.firebaseapp.com",
+          projectId: "hair-1846f",
+          appId: "1:909737537634:web:a4f1f823d882917fa7613b",
+        };
+        firebase.initializeApp(firebaseConfig);
+        var auth = firebase.auth();
+        var db = firebase.firestore();
+
+        /* ============ Shorthand helpers for compat API ============ */
+        var $ = function(sel, root) { return (root||document).querySelector(sel); };
+        var $$ = function(sel, root) { return Array.from((root||document).querySelectorAll(sel)); };
+        var el = function(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+        var serverTimestamp = function() { return firebase.firestore.FieldValue.serverTimestamp(); };
+        var increment = function(n) { return firebase.firestore.FieldValue.increment(n); };
+        var arrayUnion = function() { return firebase.firestore.FieldValue.arrayUnion.apply(null, arguments); };
+        var arrayRemove = function() { return firebase.firestore.FieldValue.arrayRemove.apply(null, arguments); };
+
+        /* ============ Compat API wrappers (mimic modular API) ============ */
+        function docRef() { var p = Array.prototype.slice.call(arguments,1).join('/'); return db.doc(p); }
+        function collRef() { var p = Array.prototype.slice.call(arguments,1).join('/'); return db.collection(p); }
+        function setDoc(ref,d,o) { return ref.set(d,o); }
+        function getDoc(ref) { return ref.get(); }
+        function updateDoc(ref,d) { return ref.update(d); }
+        function addDoc(ref,d) { return ref.add(d); }
+        function deleteDoc(ref) { return ref.delete(); }
+        function whereF(f,op,val) { return {_w:1,f:f,op:op,v:val}; }
+        function orderByF(f,d) { return {_o:1,f:f,d:d||'asc'}; }
+        function limitF(n) { return {_l:1,n:n}; }
+        function buildQuery(ref, args) {
+          var q = ref;
+          for (var i=0;i<args.length;i++) {
+            var a=args[i];
+            if (a && a._w) q=q.where(a.f,a.op,a.v);
+            else if (a && a._o) q=q.orderBy(a.f,a.d);
+            else if (a && a._l) q=q.limit(a.n);
+          }
+          return q;
+        }
+        function queryFn() {
+          var args = Array.prototype.slice.call(arguments);
+          var ref = args[0]; var filters = args.slice(1);
+          return buildQuery(ref, filters);
+        }
+        function getDocsFn(q) { return q.get(); }
+        function onSnapshotFn(q,cb,errCb) { return q.onSnapshot(cb,errCb); }
+        function createUserWithEmail(e,p) { return auth.createUserWithEmailAndPassword(e,p); }
+        function signInWithEmail(e,p) { return auth.signInWithEmailAndPassword(e,p); }
+        function signInWithPopupFn(_,prov) { return auth.signInWithPopup(prov); }
+        function signOutFn() { return auth.signOut(); }
+        function onAuthStateChangedFn(cb) { return auth.onAuthStateChanged(cb); }
+        function updateProfileFn(u,o) { return u.updateProfile(o); }
+        var GoogleProvider = firebase.auth.GoogleAuthProvider;
+        // Aliases so rest of code works unchanged
+        var doc = docRef;
+        var collection = collRef;
+        var query = queryFn;
+        var where = whereF;
+        var orderBy = orderByF;
+        var limit = limitF;
+        var getDocs = getDocsFn;
+        var onSnapshot = onSnapshotFn;
+        var createUserWithEmailAndPassword = function(a,e,p){return auth.createUserWithEmailAndPassword(e,p);};
+        var signInWithEmailAndPassword = function(a,e,p){return auth.signInWithEmailAndPassword(e,p);};
+        var signInWithPopup = function(a,prov){return auth.signInWithPopup(prov);};
+        var signOut = function(a){return auth.signOut();};
+        var onAuthStateChanged = function(a,cb){return auth.onAuthStateChanged(cb);};
+        var updateProfile = function(u,o){return u.updateProfile(o);};
+        var GoogleAuthProvider = GoogleProvider;
+        var or = function(){return firebase.firestore.or.apply(null,arguments);};
+        var and = function(){return firebase.firestore.and.apply(null,arguments);};
+
+    /* ============ Cloudinary config ============ */
+    const CLOUDINARY_CLOUD_NAME = 'oibfroqe';
+    const CLOUDINARY_API_KEY = '715629144278683';
+    const CLOUDINARY_API_SECRET = 'uVQVS02T59nAP7IICDpllQASJzY';
+    const CLOUDINARY_UPLOAD_PRESET = 'ml_default';
+    const CLOUDINARY_URL_BASE = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}`;
+
+    /** Upload a File or Blob to Cloudinary using unsigned preset and return the secure_url */
+    async function cloudinaryUpload(fileOrBlob, folder, resourceType = 'auto') {
+      const formData = new FormData();
+      formData.append('file', fileOrBlob);
+      formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+      formData.append('folder', folder);
+      if (resourceType !== 'auto') formData.append('resource_type', resourceType);
+      const res = await fetch(`${CLOUDINARY_URL_BASE}/${resourceType}/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error?.message || 'Cloudinary upload failed');
+      }
+      const data = await res.json();
+      return data.secure_url;
+    }
+
+    /** Convert a data-url string to a File object */
+    function dataUrlToFile(dataUrl, fileName, mimeType) {
+      const byteStr = atob(dataUrl.split(',')[1]);
+      const ab = new ArrayBuffer(byteStr.length);
+      const ia = new Uint8Array(ab);
+      for (let i = 0; i < byteStr.length; i++) ia[i] = byteStr.charCodeAt(i);
+      return new File([ab], fileName, { type: mimeType });
+    }
+    try { await new Promise(function(r,j){var s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.12.4/firebase-analytics-compat.js';s.onload=r;s.onerror=j;document.head.appendChild(s);}); firebase.analytics(); } catch(e){}
+
+    /* ============ Constants ============ */
+    // >>> LOGIN BACKGROUND IMAGE <<<
+    // මෙතන URL එක වෙනස් කරලා ඕනෑම දෙයක් දාන්න පුළුවන්. Empty string = default (no image).
+    const LOGIN_BG_URL = ''; // e.g. 'https://i.ibb.co/KprcHywX/b4b250ec-123a-4b2e-a26c-2caf8f0d3dbf.jpg' or '/assets/login-bg.jpg'
+    const CATEGORIES = [
+      { key: 'solo', short: 'Solo', label: 'Solo Hair Smelling', tagline: 'Solo creators — ASMR hair showcase', locked: false },
+      { key: 'duo', short: 'Duo', label: 'Duo & Solo Smelling', tagline: 'Solo or paired collaborations', locked: false },
+      { key: 'premium', short: 'Premium', label: 'Premium Exclusive', tagline: '18+ exclusive creator content — unlock with coins', locked: true },
+    ];
+    const GIFTS = [
+      { key: 'rose', name: 'Rose', emoji: '🌹', coins: 5, gradient: 'from-pink-500 to-rose-700' },
+      { key: 'diamond', name: 'Diamond', emoji: '💎', coins: 50, gradient: 'from-cyan-300 to-blue-500' },
+      { key: 'crown', name: 'Crown', emoji: '👑', coins: 200, gradient: 'from-amber-300 to-yellow-600' },
+    ];
+    const COIN_PACKS = [
+      { id: 'starter', coins: 100, usd: 1.99, bonus: 0 },
+      { id: 'popular', coins: 550, usd: 9.99, bonus: 50 },
+      { id: 'vip', coins: 1200, usd: 19.99, bonus: 200 },
+      { id: 'whale', coins: 3000, usd: 49.99, bonus: 600 },
+    ];
+    const EARN = { perView: 0.0008, perLike: 0.01, perShare: 0.02, giftToUsd: (c) => c * 0.01 };
+    const PREMIUM_PRICE = 30;
+    // The email that automatically becomes Super Admin (admin1) on registration.
+    const ADMIN_EMAIL = 'flowhair613@gmail.com';
+
+    /* ============ State ============ */
+    const state = {
+      user: null,          // firebase auth user
+      profile: null,       // firestore profile
+      view: 'feed',
+      category: 'solo',
+      videos: [],
+      activeVideoIndex: 0,
+      viewedVideos: new Set(),
+      unsub: { feed: null, streams: null, messages: null, stream: null, profile: null },
+      liveMode: 'browse',  // browse | host | viewer
+      activeStream: null,
+      mediaStream: null,
+      facing: 'user',
+      micOn: true, camOn: true,
+      giftSelfieStream: null,
+    };
+
+    /* ============ Helpers ============ */
+    // $, $$, el already declared above (var) — keep those versions
+    const fmtCount = (n) => { n = n||0; if (n>=1e6) return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M'; if (n>=1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K'; return String(n); };
+    const fmtMoney = (n) => (n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
+    const timeAgo = (d) => { if(!d) return ''; const t = d.toDate? d.toDate(): new Date(d); const s=Math.floor((Date.now()-t.getTime())/1000); if(s<60)return s+'s'; if(s<3600)return Math.floor(s/60)+'m'; if(s<86400)return Math.floor(s/3600)+'h'; if(s<604800)return Math.floor(s/86400)+'d'; return Math.floor(s/604800)+'w'; };
+
+    /** Keep every coin badge / wallet display in sync with state.profile */
+    function syncCoinsUI() {
+      const c = state.profile?.coins ?? 0;
+      const b = state.profile?.balance ?? 0;
+      const chip = $('#coinChipVal'); if (chip) chip.textContent = c;
+      const wCoins = $('#walletCoins'); if (wCoins) wCoins.textContent = `${c} coins`;
+      const wBal = $('#walletBal'); if (wBal) wBal.textContent = fmtMoney(b);
+    }
+
+    /** Subscribe to live profile changes so coins/balance stay in sync */
+    function subscribeProfile() {
+      if (state.unsub.profile) state.unsub.profile();
+      if (!state.user) return;
+      state.unsub.profile = onSnapshot(doc(db, 'users', state.user.uid), (snap) => {
+        if (snap.exists()) { state.profile = snap.data(); syncCoinsUI(); }
+      });
+    }
+
+    function toast(msg, opts = {}) {
+      const t = el(`<div class="pointer-events-auto max-w-sm w-full rounded-xl border px-4 py-3 text-sm shadow-2xl anim-slide-up ${opts.kind==='error'?'border-red-500/50 bg-red-500/15 text-red-200':opts.kind==='success'?'border-green-500/50 bg-green-500/15 text-green-200':'border-neon/50 bg-[#0d0d0f] text-white'}">
+        <div class="font-medium">${msg}</div>${opts.desc?`<div class="text-xs opacity-70 mt-0.5">${opts.desc}</div>`:''}</div>`);
+      $('#toasts').appendChild(t);
+      setTimeout(() => { t.style.transition='opacity .3s, transform .3s'; t.style.opacity='0'; t.style.transform='translateY(-10px)'; setTimeout(()=>t.remove(),300); }, 3200);
+    }
+
+    /* ============ Auth ============ */
+    onAuthStateChanged(auth, async (u) => {
+      try {
+        if (u) {
+          state.user = u;
+          const pdoc = await getDoc(doc(db, 'users', u.uid));
+          if (pdoc.exists()) {
+            state.profile = pdoc.data();
+            subscribeProfile();
+            showShell();
+          } else {
+            // Google sign-in first time → complete profile
+            showAuth('register', true);
+            toast('Complete your profile to continue');
+          }
+        } else {
+          state.user = null; state.profile = null;
+          showAuth('login');
+        }
+      } catch(e) {
+        console.error('Auth state error:', e);
+        // If Firestore fails, still show auth screen so user isn't stuck
+        if (!state.user) showAuth('login');
+        else toast('Error loading profile: ' + e.message, {kind:'error'});
+      } finally {
+        hideBoot();
+      }
+    });
+
+    /* ============ Profile save ============ */
+    async function saveProfile(uid, data) {
+      await setDoc(doc(db, 'users', uid), data, { merge: true });
+    }
+
+    /* ============ Auth UI ============ */
+    let authMode = 'login';
+    let googleCompleting = false;
+    let selectedGender = 'female';
+    let ageOk = false;
+    let selfieDataUrl = null;
+    let selfieCamStream = null;
+
+    function showAuth(mode = 'login', isGoogleComplete = false) {
+      authMode = mode;
+      googleCompleting = isGoogleComplete;
+      const app = $('#app');
+      app.innerHTML = '';
+      app.appendChild($('#tpl-auth').content.cloneNode(true));
+      app.classList.remove('hidden-x');
+      // Apply login background image if URL is set
+      if (typeof LOGIN_BG_URL === 'string' && LOGIN_BG_URL) {
+        const bgLayer = $('#loginBgLayer');
+        if (bgLayer) {
+          bgLayer.style.backgroundImage = `url('${LOGIN_BG_URL}')`;
+          requestAnimationFrame(() => { bgLayer.style.opacity = '0.3'; });
+        }
+      }
+
+      // mode toggle
+      const setModeUI = () => {
+        $$('.auth-mode-btn').forEach(b => {
+          const active = b.dataset.mode === authMode;
+          b.className = `auth-mode-btn py-2.5 rounded-xl text-sm font-medium transition ${active ? 'gradient-neon text-white glow-neon' : 'text-white/50 hover:text-white'}`;
+        });
+        const regFields = $('#registerFields');
+        if (authMode === 'register') regFields.classList.remove('hidden-x');
+        else regFields.classList.add('hidden-x');
+        $('#authSubmit').textContent = authMode === 'login' ? 'Sign In' : 'Create Account';
+        // icons
+        $('#emailIcon').innerHTML = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>';
+        $('#passIcon').innerHTML = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+        const userIco = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>';
+        const nameIco = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>';
+        if ($('#userIcon')) $('#userIcon').innerHTML = userIco;
+        if ($('#nameIcon')) $('#nameIcon').innerHTML = nameIco;
+        if (googleCompleting) $('#googleBtnWrap').classList.add('hidden-x');
+      };
+      setModeUI();
+
+      $$('.auth-mode-btn').forEach(b => b.addEventListener('click', () => { authMode = b.dataset.mode; setModeUI(); }));
+
+      // gender
+      setGenderUI();
+      $$('.gender-btn').forEach(b => b.addEventListener('click', () => { selectedGender = b.dataset.g; setGenderUI(); }));
+      function setGenderUI() {
+        $$('.gender-btn').forEach(b => {
+          const active = b.dataset.g === selectedGender;
+          b.className = `gender-btn py-2.5 rounded-xl text-sm font-medium border transition ${active ? 'border-neon bg-neon/15 text-neon' : 'border-white/10 bg-white/[.03] text-white/60'}`;
+        });
+        $('#genderNote').classList.toggle('hidden-x', selectedGender === 'female');
+      }
+
+      // age confirm
+      $('#ageConfirm').addEventListener('click', () => {
+        ageOk = !ageOk;
+        const box = $('#ageBox');
+        box.className = `mt-0.5 h-5 w-5 rounded-md flex items-center justify-center shrink-0 ${ageOk ? 'bg-neon border-neon' : 'border border-white/20'}`;
+        box.innerHTML = ageOk ? '<svg class="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>' : '';
+      });
+
+      // selfie capture
+      $('#selfieOpen').addEventListener('click', openSelfieCam);
+      $('#selfieCapture').addEventListener('click', captureSelfie);
+      $('#selfieRetake').addEventListener('click', () => { selfieDataUrl = null; $('#selfiePreview').classList.add('hidden-x'); openSelfieCam(); });
+
+      // google
+      $('#googleBtn').addEventListener('click', async () => {
+        try {
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(auth, provider);
+          // onAuthStateChanged handles completion
+        } catch (e) { toast(e.message, { kind: 'error' }); }
+      });
+
+      // submit
+      $('#authForm').addEventListener('submit', onAuthSubmit);
+    }
+
+    async function onAuthSubmit(e) {
+      e.preventDefault();
+      const email = $('#authEmail').value.trim();
+      const pass = $('#authPass').value;
+      const submitBtn = $('#authSubmit');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> Please wait…';
+      try {
+        if (googleCompleting) {
+          // completing Google profile
+          await completeGoogleProfile();
+        } else if (authMode === 'register') {
+          if (!selfieDataUrl) throw new Error('Please capture a live selfie to verify your identity');
+          if (!ageOk) throw new Error('You must confirm you are 18+ to register');
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await finishRegistration(cred.user, email, pass);
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (err) {
+        toast(err.message, { kind: 'error' });
+        submitBtn.disabled = false;
+        submitBtn.textContent = authMode === 'login' ? 'Sign In' : 'Create Account';
+      }
+    }
+
+    async function finishRegistration(user, email, pass) {
+      // upload selfie to Cloudinary
+      const selfieFile = dataUrlToFile(selfieDataUrl, `selfie_${user.uid}_${Date.now()}.jpg`, 'image/jpeg');
+      const selfieUrl = await withTimeout(cloudinaryUpload(selfieFile, 'selfies', 'image'), 20000, 'Selfie upload');
+      const username = $('#authUsername').value.trim() || ('user' + Math.floor(Math.random()*1e6));
+      const displayName = $('#authDisplay').value.trim() || username;
+      const profile = {
+        uid: user.uid,
+        email,
+        username,
+        displayName,
+        gender: selectedGender,
+        bio: '',
+        avatarUrl: selfieUrl,
+        selfieUrl,
+        ageVerified: true,
+        coins: 50,
+        balance: 0,
+        followers: 0,
+        role: email.toLowerCase() === ADMIN_EMAIL ? 'admin1' : 'user',
+        createdAt: serverTimestamp(),
+      };
+      await saveProfile(user.uid, profile);
+      await addDoc(collection(db, 'transactions'), { userId: user.uid, type: 'welcome_bonus', amount: 50, unit: 'coin', detail: 'Welcome bonus coins', createdAt: serverTimestamp() });
+      try { await updateProfile(user, { displayName, photoURL: selfieUrl }); } catch {}
+      state.profile = profile;
+      subscribeProfile();
+      toast('Welcome to HairFlow Premium', { desc: '+50 welcome coins added', kind: 'success' });
+      showShell();
+    }
+
+    async function completeGoogleProfile() {
+      const user = state.user;
+      if (!user) throw new Error('No Google session');
+      if (!selfieDataUrl) throw new Error('Please capture a live selfie to verify your identity');
+      if (!ageOk) throw new Error('You must confirm you are 18+');
+      const selfieFile = dataUrlToFile(selfieDataUrl, `selfie_${user.uid}_${Date.now()}.jpg`, 'image/jpeg');
+      const selfieUrl = await cloudinaryUpload(selfieFile, 'selfies', 'image');
+      const username = $('#authUsername').value.trim() || ('user' + Math.floor(Math.random()*1e6));
+      const displayName = $('#authDisplay').value.trim() || username;
+      const profile = {
+        uid: user.uid,
+        email: user.email,
+        username,
+        displayName,
+        gender: selectedGender,
+        bio: '',
+        avatarUrl: selfieUrl,
+        selfieUrl,
+        ageVerified: true,
+        coins: 50,
+        balance: 0,
+        followers: 0,
+        role: user.email.toLowerCase() === ADMIN_EMAIL ? 'admin1' : 'user',
+        createdAt: serverTimestamp(),
+      };
+      await saveProfile(user.uid, profile);
+      await addDoc(collection(db, 'transactions'), { userId: user.uid, type: 'welcome_bonus', amount: 50, unit: 'coin', detail: 'Welcome bonus coins', createdAt: serverTimestamp() });
+      state.profile = profile;
+      subscribeProfile();
+      toast('Profile created', { kind: 'success' });
+      showShell();
+    }
+
+    /* ---- selfie camera ---- */
+    async function openSelfieCam() {
+      $('#cameraError').classList.add('hidden-x');
+      try {
+        selfieCamStream?.getTracks().forEach(t => t.stop());
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 640 }, audio: false });
+        selfieCamStream = s;
+        const v = $('#selfieVideo');
+        v.srcObject = s;
+        v.classList.remove('hidden-x');
+        $('#selfiePlaceholder').classList.add('hidden-x');
+        $('#selfiePreview').classList.add('hidden-x');
+        $('#selfieOpen').classList.add('hidden-x');
+        $('#selfieCapture').classList.remove('hidden-x');
+        $('#selfieRetake').classList.add('hidden-x');
+        await v.play();
+      } catch (e) {
+        $('#cameraError').textContent = 'Camera access denied. Please allow camera permissions to verify your identity.';
+        $('#cameraError').classList.remove('hidden-x');
+      }
+    }
+    function captureSelfie() {
+      const v = $('#selfieVideo');
+      const c = $('#selfieCanvas');
+      const size = Math.min(v.videoWidth, v.videoHeight) || 480;
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.translate(size, 0); ctx.scale(-1, 1);
+      ctx.drawImage(v, (v.videoWidth-size)/2, (v.videoHeight-size)/2, size, size, 0, 0, size, size);
+      selfieDataUrl = c.toDataURL('image/jpeg', 0.82);
+      $('#selfiePreview').src = selfieDataUrl;
+      $('#selfiePreview').classList.remove('hidden-x');
+      v.classList.add('hidden-x');
+      $('#selfieCapture').classList.add('hidden-x');
+      $('#selfieRetake').classList.remove('hidden-x');
+      selfieCamStream?.getTracks().forEach(t => t.stop());
+      selfieCamStream = null;
+    }
+
+    /* ============ Shell + navigation ============ */
+    function showShell() {
+      const appEl = $('#app');
+      appEl.innerHTML = '';
+      appEl.appendChild($('#tpl-shell').content.cloneNode(true));
+      appEl.classList.remove('hidden-x');
+      // admin button
+      const isAdmin = state.profile && (state.profile.role === 'admin1' || state.profile.role === 'admin2');
+      $('#adminBtn').classList.toggle('hidden-x', !isAdmin);
+      $('#adminBtn').addEventListener('click', () => { state.view = 'admin'; renderView(); });
+      $$('.nav-btn').forEach(b => b.addEventListener('click', () => { state.view = b.dataset.view; renderView(); }));
+      renderView();
+    }
+
+    function renderView() {
+      // nav highlight
+      $$('.nav-btn').forEach(b => {
+        const active = b.dataset.view === state.view || (state.view === 'admin' && b.dataset.view === 'profile');
+        const ind = b.querySelector('.nav-indicator');
+        ind.classList.toggle('hidden-x', !(b.dataset.view === state.view));
+        const ico = b.querySelector('.nav-ico');
+        const lbl = b.querySelector('.nav-lbl');
+        if (b.dataset.view === state.view) { ico.classList.add('text-neon'); lbl.classList.add('text-neon'); }
+        else { ico.classList.remove('text-neon'); lbl.classList.remove('text-neon'); }
+      });
+      const root = $('#viewRoot');
+      // cleanup live if leaving
+      if (state.view !== 'live') cleanupLive();
+      if (state.view === 'feed') renderFeed(root);
+      else if (state.view === 'live') renderLive(root);
+      else if (state.view === 'upload') renderUpload(root);
+      else if (state.view === 'wallet') renderWallet(root);
+      else if (state.view === 'profile') renderProfile(root);
+      else if (state.view === 'admin') renderAdmin(root);
+    }
+
+    /* ============ FEED ============ */
+    function renderFeed(root) {
+      root.innerHTML = `
+        <div class="relative h-full w-full bg-black">
+          <div class="absolute top-0 inset-x-0 z-40 pt-[env(safe-area-inset-top)]">
+            <div class="flex items-center justify-between px-4 pt-3 pb-2 bg-gradient-to-b from-black/70 to-transparent">
+              <span class="text-sm font-semibold tracking-tight"><span class="text-gradient-neon">Hair</span><span class="text-gradient-gold">Flow</span></span>
+              <button id="coinChip" class="flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur border border-gold/30 px-3 py-1.5 text-xs font-semibold">
+                <svg class="h-3.5 w-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9h4.5a2 2 0 0 1 0 4H9"/></svg>
+                <span id="coinChipVal">${state.profile?.coins ?? 0}</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-center gap-1 pb-2" id="catTabs">
+              ${CATEGORIES.map(c => `<button data-cat="${c.key}" class="cat-tab relative px-3 py-1.5"><span class="cat-label text-sm font-semibold">${c.short}${c.locked?' <svg class="inline h-2.5 w-2.5 -mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>':''}</span><span class="cat-indicator absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-0.5 w-5 rounded-full bg-neon hidden-x"></span></button>`).join('')}
+            </div>
+          </div>
+          <div id="feedScroll" class="h-full w-full overflow-y-auto snap-feed scrollbar-none"></div>
+        </div>`;
+      $('#coinChip').addEventListener('click', openCoinModal);
+      $$('.cat-tab').forEach(t => t.addEventListener('click', () => { state.category = t.dataset.cat; state.activeVideoIndex = 0; state.viewedVideos.clear(); loadFeed(); }));
+      updateCatTabs();
+      loadFeed();
+    }
+    function updateCatTabs() {
+      $$('.cat-tab').forEach(t => {
+        const active = t.dataset.cat === state.category;
+        t.querySelector('.cat-label').className = `cat-label text-sm font-semibold ${active ? 'text-white' : 'text-white/50'}`;
+        t.querySelector('.cat-indicator').classList.toggle('hidden-x', !active);
+      });
+    }
+    function loadFeed() {
+      if (state.unsub.feed) { state.unsub.feed(); state.unsub.feed = null; }
+      const scroll = $('#feedScroll');
+      scroll.innerHTML = `<div class="h-full flex flex-col items-center justify-center gap-3"><svg class="h-7 w-7 animate-spin text-neon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><p class="text-sm text-white/50">Loading feed…</p></div>`;
+      // Single-field filter only — no composite index needed.
+      // Client-side sort by createdAt desc for ordering.
+      const q = query(collection(db, 'videos'), where('category', '==', state.category), limit(50));
+      state.unsub.feed = onSnapshot(q, async (snap) => {
+        state.videos = [];
+        const unlockIds = new Set();
+        if (state.user) {
+          try {
+            const uq = query(collection(db, 'unlocks'), where('uid', '==', state.user.uid));
+            (await getDocs(uq)).forEach(d => unlockIds.add(d.data().videoId));
+          } catch(e) { /* unlocks collection may not exist yet */ }
+        }
+        const docs = [];
+        snap.forEach(d => docs.push(d));
+        // client-side sort: newest first
+        docs.sort((a, b) => {
+          const ta = a.data().createdAt?.toMillis?.() || 0;
+          const tb = b.data().createdAt?.toMillis?.() || 0;
+          return tb - ta;
+        });
+        docs.forEach(d => {
+          const v = d.data(); v.id = d.id;
+          const isPremium = v.category === 'premium';
+          const hasAccess = !isPremium || unlockIds.has(v.id) || v.authorId === state.user?.uid;
+          v.locked = !hasAccess;
+          v.liked = (v.likedBy || []).includes(state.user?.uid);
+          state.videos.push(v);
+        });
+        renderFeedList();
+      }, (err) => {
+        console.error('Feed error:', err);
+        scroll.innerHTML = `<div class="h-full flex flex-col items-center justify-center gap-2 text-center px-8"><p class="text-lg font-semibold">Feed unavailable</p><p class="text-sm text-white/50">${err.message}</p><p class="text-xs text-white/40 mt-2">Make sure Firestore is enabled and security rules allow access. New here? Upload the first video!</p></div>`;
+      });
+    }
+    function renderFeedList() {
+      const scroll = $('#feedScroll');
+      if (state.videos.length === 0) {
+        scroll.innerHTML = `<div class="h-full flex flex-col items-center justify-center gap-2 text-center px-8"><p class="text-lg font-semibold">No videos yet</p><p class="text-sm text-white/50">Be the first to drop ${state.category} content.</p></div>`;
+        return;
+      }
+      scroll.innerHTML = state.videos.map((v, i) => videoCardHTML(v, i)).join('');
+      // attach interactions
+      $$('.video-card', scroll).forEach(card => attachVideoCard(card));
+      // observer for active
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting && e.intersectionRatio > 0.6) {
+            const idx = Number(e.target.dataset.idx);
+            setActiveVideo(idx);
+          }
+        });
+      }, { root: scroll, threshold: [0.6] });
+      $$('.video-card', scroll).forEach(c => io.observe(c));
+    }
+    function videoCardHTML(v, i) {
+      const badge = v.category === 'premium' ? `<span class="text-gold">Premium</span>` : v.category === 'solo' ? `<span class="text-neon">Solo</span>` : `<span class="text-cyan-300">Duo</span>`;
+      return `
+      <section class="video-card relative h-[100dvh] w-full snap-card bg-black overflow-hidden" data-idx="${i}" data-id="${v.id}">
+        <div class="card-tap absolute inset-0" style="touch-action:manipulation">
+          ${v.thumbnailUrl ? `<img src="${v.thumbnailUrl}" class="absolute inset-0 w-full h-full object-cover ${v.locked?'blur-2xl scale-110':''}" alt=""/>` : ''}
+          ${v.videoUrl && !v.locked ? `<video class="card-video absolute inset-0 w-full h-full object-cover" src="${v.videoUrl}" poster="${v.thumbnailUrl||''}" loop muted playsinline preload="metadata"></video>` : ''}
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40 pointer-events-none"></div>
+          ${v.locked ? `
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 z-20">
+            <div class="h-16 w-16 rounded-full bg-neon/20 border border-neon flex items-center justify-center glow-neon mb-4"><svg class="h-8 w-8 text-neon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+            <h3 class="text-xl font-bold">Premium Exclusive</h3>
+            <p class="text-sm text-white/60 mt-1 max-w-xs">18+ exclusive creator content. Unlock with ${v.premiumPrice||PREMIUM_PRICE} coins.</p>
+            <button class="unlock-btn mt-5 flex items-center gap-2 rounded-full gradient-gold px-6 py-3 font-semibold text-black glow-gold"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9h4.5a2 2 0 0 1 0 4H9"/></svg>Unlock for ${v.premiumPrice||PREMIUM_PRICE}</button>
+            <p class="buy-more mt-3 text-xs text-gold underline hidden-x">You have ${state.profile?.coins??0} coins — tap to buy more</p>
+          </div>` : ''}
+          <div class="center-play absolute inset-0 flex items-center justify-center pointer-events-none hidden-x"><svg class="h-14 w-14 text-white/80 fill-white/80" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="hearts-layer absolute inset-0 pointer-events-none"></div>
+        </div>
+        <button class="mute-btn absolute top-4 right-4 z-30 h-9 w-9 rounded-full bg-black/40 backdrop-blur flex items-center justify-center"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></button>
+        <div class="absolute top-4 left-4 z-30"><span class="rounded-full bg-black/50 backdrop-blur border border-white/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">${badge}</span></div>
+        <div class="absolute right-2.5 bottom-28 z-30 flex flex-col items-center gap-5">
+          <div class="relative mb-1">
+            <div class="h-12 w-12 rounded-full overflow-hidden border-2 border-white/80 bg-white/10">${v.authorAvatar?`<img src="${v.authorAvatar}" class="w-full h-full object-cover" alt=""/>`:''}</div>
+            <button class="follow-btn absolute -bottom-2 left-1/2 -translate-x-1/2 h-5 w-5 rounded-full flex items-center justify-center text-white"><span class="follow-ico h-5 w-5 rounded-full gradient-neon flex items-center justify-center"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span></button>
+          </div>
+          <button class="like-btn flex flex-col items-center gap-1 active:scale-90 transition"><svg class="like-ico h-7 w-7 ${v.liked?'fill-neon text-neon':'text-white'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="like-count text-xs font-medium text-white drop-shadow">${fmtCount(v.likesCount)}</span></button>
+          <button class="share-btn flex flex-col items-center gap-1 active:scale-90 transition"><svg class="h-7 w-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span class="text-xs font-medium text-white drop-shadow">${fmtCount(v.sharesCount)}</span></button>
+          ${v.category==='premium'?`<button class="coin-btn flex flex-col items-center gap-1 active:scale-90 transition"><svg class="h-7 w-7 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9h4.5a2 2 0 0 1 0 4H9"/></svg><span class="text-xs font-medium text-white drop-shadow">${v.locked?'Unlock':'Unlocked'}</span></button>`:''}
+        </div>
+        <div class="absolute left-4 bottom-28 right-20 z-30">
+          <div class="flex items-center gap-2"><span class="font-semibold text-[15px]">@${v.authorName||'creator'}</span>${v.authorVerified?`<span class="h-4 w-4 rounded-full bg-neon flex items-center justify-center"><svg class="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>`:''}</div>
+          <h3 class="mt-1 font-medium text-sm leading-snug">${v.title}</h3>
+          ${v.description?`<p class="mt-0.5 text-xs text-white/70 leading-snug line-clamp-2">${v.description}</p>`:''}
+          <div class="mt-1 text-[11px] text-white/50">${fmtCount(v.views)} views</div>
+        </div>
+        <div class="progress-bar absolute bottom-20 left-0 right-0 h-0.5 bg-white/15 z-30"><div class="h-full bg-neon" style="width:0%"></div></div>
+      </section>`;
+    }
+
+    let activeVideoEl = null;
+    function setActiveVideo(idx) {
+      if (idx === state.activeVideoIndex && activeVideoEl) return;
+      state.activeVideoIndex = idx;
+      // pause all, play active
+      $$('.video-card').forEach((card, i) => {
+        const v = card.querySelector('.card-video');
+        if (i === idx) {
+          if (v && !state.videos[i].locked) { v.currentTime = 0; v.play().catch(()=>{}); }
+          activeVideoEl = card;
+          // count view once
+          const vid = state.videos[i].id;
+          if (!state.viewedVideos.has(vid)) {
+            state.viewedVideos.add(vid);
+            countView(state.videos[i]);
+          }
+        } else if (v) v.pause();
+      });
+    }
+    function countView(v) {
+      updateDoc(doc(db,'videos', v.id), { views: increment(1) });
+      // earnings to author
+      if (v.authorId !== state.user?.uid) {
+        updateDoc(doc(db,'users', v.authorId), { balance: increment(EARN.perView) });
+        addDoc(collection(db,'transactions'), { userId: v.authorId, type:'earn', amount: EARN.perView, unit:'usd', detail:`View on "${v.title}"`, createdAt: serverTimestamp() });
+      }
+    }
+
+    function attachVideoCard(card) {
+      const id = card.dataset.id;
+      const idx = Number(card.dataset.idx);
+      const v = state.videos[idx];
+      const video = card.querySelector('.card-video');
+      const muteBtn = card.querySelector('.mute-btn');
+      const tapLayer = card.querySelector('.card-tap');
+      const likeBtn = card.querySelector('.like-btn');
+      const shareBtn = card.querySelector('.share-btn');
+      const coinBtn = card.querySelector('.coin-btn');
+      const unlockBtn = card.querySelector('.unlock-btn');
+      const buyMore = card.querySelector('.buy-more');
+      const followBtn = card.querySelector('.follow-btn');
+
+      let lastTap = 0;
+      tapLayer.addEventListener('click', (e) => {
+        if (v.locked) return;
+        const now = Date.now();
+        if (now - lastTap < 300) {
+          // double tap → like
+          if (!v.liked) doLike(v, card, true);
+          spawnHeart(card, e.clientX, e.clientY);
+          lastTap = 0;
+        } else {
+          lastTap = now;
+          setTimeout(() => {
+            if (lastTap && Date.now()-lastTap >= 280) {
+              if (video) { if (video.paused) video.play().catch(()=>{}); else video.pause(); }
+              lastTap = 0;
+            }
+          }, 300);
+        }
+      });
+
+      // progress
+      if (video) video.addEventListener('timeupdate', () => {
+        if (video.duration) card.querySelector('.progress-bar > div').style.width = (video.currentTime/video.duration*100)+'%';
+      });
+
+      muteBtn.addEventListener('click', () => {
+        if (!video) return;
+        video.muted = !video.muted;
+        muteBtn.innerHTML = video.muted
+          ? '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+          : '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a6 6 0 0 1 0 7.07"/></svg>';
+      });
+
+      likeBtn.addEventListener('click', () => doLike(v, card, false));
+      shareBtn.addEventListener('click', () => doShare(v, card));
+      coinBtn?.addEventListener('click', () => { if (v.locked) doUnlock(v, card); });
+      unlockBtn?.addEventListener('click', () => doUnlock(v, card));
+      if (buyMore && state.profile && state.profile.coins < (v.premiumPrice||PREMIUM_PRICE)) buyMore.classList.remove('hidden-x');
+      buyMore?.addEventListener('click', openCoinModal);
+      followBtn?.addEventListener('click', () => {
+        const ico = followBtn.querySelector('.follow-ico');
+        if (ico.classList.contains('gradient-neon')) {
+          ico.className = 'follow-ico h-5 w-5 rounded-full bg-white flex items-center justify-center';
+          ico.innerHTML = '<svg class="h-3.5 w-3.5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>';
+          updateDoc(doc(db,'users', v.authorId), { followers: increment(-1) });
+        } else {
+          ico.className = 'follow-ico h-5 w-5 rounded-full gradient-neon flex items-center justify-center';
+          ico.innerHTML = '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>';
+          updateDoc(doc(db,'users', v.authorId), { followers: increment(1) });
+          toast(`Following ${v.authorName}`);
+        }
+      });
+    }
+
+    function spawnHeart(card, x, y) {
+      const rect = card.getBoundingClientRect();
+      const hx = x - rect.left, hy = y - rect.top;
+      const h = el(`<svg class="absolute h-16 w-16 text-neon anim-heart" style="left:${hx-32}px;top:${hy-32}px" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`);
+      card.querySelector('.hearts-layer').appendChild(h);
+      setTimeout(()=>h.remove(), 1000);
+    }
+
+    async function doLike(v, card, forceLike) {
+      if (!state.user) return toast('Sign in to like', {kind:'error'});
+      try {
+        if (v.liked && !forceLike) {
+          await updateDoc(doc(db,'videos', v.id), { likedBy: arrayRemove(state.user.uid), likesCount: increment(-1) });
+          v.liked = false; v.likesCount--;
+        } else {
+          await updateDoc(doc(db,'videos', v.id), { likedBy: arrayUnion(state.user.uid), likesCount: increment(1) });
+          v.liked = true; v.likesCount++;
+          // earnings
+          if (v.authorId !== state.user.uid) {
+            updateDoc(doc(db,'users', v.authorId), { balance: increment(EARN.perLike) });
+            addDoc(collection(db,'transactions'), { userId: v.authorId, type:'earn', amount:EARN.perLike, unit:'usd', detail:`Like on "${v.title}"`, createdAt: serverTimestamp() });
+          }
+        }
+        // update UI
+        const ico = card.querySelector('.like-ico');
+        const cnt = card.querySelector('.like-count');
+        ico.className = `like-ico h-7 w-7 ${v.liked?'fill-neon text-neon':'text-white'}`;
+        cnt.textContent = fmtCount(v.likesCount);
+      } catch(e) { toast(e.message,{kind:'error'}); }
+    }
+
+    async function doShare(v, card) {
+      if (!state.user) return toast('Sign in to share',{kind:'error'});
+      await updateDoc(doc(db,'videos', v.id), { sharesCount: increment(1) });
+      v.sharesCount = (v.sharesCount||0)+1;
+      card.querySelector('.share-btn span').textContent = fmtCount(v.sharesCount);
+      if (v.authorId !== state.user.uid) {
+        updateDoc(doc(db,'users', v.authorId), { balance: increment(EARN.perShare) });
+        addDoc(collection(db,'transactions'), { userId: v.authorId, type:'earn', amount:EARN.perShare, unit:'usd', detail:`Share of "${v.title}"`, createdAt: serverTimestamp() });
+      }
+      if (navigator.share) navigator.share({ title: v.title }).catch(()=>{});
+      else toast('Link copied', {desc:'Share counted'});
+    }
+
+    async function doUnlock(v, card) {
+      if (!state.user) return toast('Sign in to unlock',{kind:'error'});
+      if ((state.profile.coins||0) < (v.premiumPrice||PREMIUM_PRICE)) {
+        toast('Not enough coins', {desc:`Need ${(v.premiumPrice||PREMIUM_PRICE)-(state.profile.coins||0)} more`, kind:'error'});
+        openCoinModal();
+        return;
+      }
+      try {
+        await setDoc(doc(db, 'unlocks', `${state.user.uid}_${v.id}`), { uid: state.user.uid, videoId: v.id, createdAt: serverTimestamp() });
+        await updateDoc(doc(db,'users', state.user.uid), { coins: increment(-(v.premiumPrice||PREMIUM_PRICE)) });
+        await addDoc(collection(db,'transactions'), { userId: state.user.uid, type:'unlock', amount:(v.premiumPrice||PREMIUM_PRICE), unit:'coin', detail:`Unlocked "${v.title}"`, createdAt: serverTimestamp() });
+        // creator earns
+        await updateDoc(doc(db,'users', v.authorId), { balance: increment(EARN.giftToUsd(v.premiumPrice||PREMIUM_PRICE)) });
+        await addDoc(collection(db,'transactions'), { userId: v.authorId, type:'earn', amount:EARN.giftToUsd(v.premiumPrice||PREMIUM_PRICE), unit:'usd', detail:`Premium unlock of "${v.title}"`, createdAt: serverTimestamp() });
+        state.profile.coins -= (v.premiumPrice||PREMIUM_PRICE);
+        syncCoinsUI();
+        toast('Unlocked!', {desc:'Premium content now available', kind:'success'});
+        // reload feed to reveal video
+        loadFeed();
+      } catch(e) { toast(e.message,{kind:'error'}); }
+    }
+
+    /* ============ COIN MODAL ============ */
+    function openCoinModal() {
+      const m = el(`<div class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center" id="coinModal">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="coinBackdrop"></div>
+        <div class="relative w-full sm:max-w-md bg-[#0d0d0f] border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 pb-8 anim-slide-up">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-2"><div class="h-9 w-9 rounded-full gradient-gold flex items-center justify-center glow-gold"><svg class="h-5 w-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9h4.5a2 2 0 0 1 0 4H9"/></svg></div><div><h3 class="font-semibold leading-tight">Get Coins</h3><p class="text-xs text-white/50">Secure PayPal checkout</p></div></div>
+            <button id="coinClose" class="h-8 w-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          </div>
+          <div class="mt-4 space-y-2.5 max-h-[60vh] overflow-y-auto hf-scroll pr-1" id="coinPacks"></div>
+          <p class="mt-4 text-center text-[11px] text-white/50">Coins unlock premium content & send live gifts. Earnings pay creators in USD.</p>
+        </div>
+      </div>`);
+      document.body.appendChild(m);
+      $('#coinBackdrop').addEventListener('click', closeCoinModal);
+      $('#coinClose').addEventListener('click', closeCoinModal);
+      const packs = $('#coinPacks');
+      packs.innerHTML = COIN_PACKS.map(p => `
+        <button data-pack="${p.id}" class="pack-btn w-full flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.03] hover:border-gold/50 p-3.5 transition text-left">
+          <div class="h-11 w-11 rounded-full gradient-gold flex items-center justify-center shrink-0"><svg class="h-5 w-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9h4.5a2 2 0 0 1 0 4H9"/></svg></div>
+          <div class="flex-1 min-w-0"><div class="flex items-center gap-2"><span class="font-semibold">${p.coins.toLocaleString()} coins</span>${p.bonus?`<span class="text-[10px] font-bold uppercase tracking-wide text-gold bg-gold/10 border border-gold/30 rounded-full px-1.5 py-0.5">+${p.bonus} bonus</span>`:''}</div><div class="text-xs text-white/50">$${p.usd.toFixed(2)} via PayPal</div></div>
+          <span class="pack-label text-sm font-semibold text-gold">Buy</span>
+        </button>`).join('');
+      $$('.pack-btn', packs).forEach(b => b.addEventListener('click', () => buyCoins(b.dataset.pack, b)));
+    }
+    function closeCoinModal() { const m = $('#coinModal'); if (m) m.remove(); window.__paypalScriptLoaded = false; }
+    async function buyCoins(packId, btn) {
+      const p = COIN_PACKS.find(x => x.id === packId);
+      if (!p) return;
+      const total = p.coins + p.bonus;
+      btn.querySelector('.pack-label').innerHTML = '<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+      try {
+        // Load PayPal JS SDK if not already loaded
+        if (!window.__paypalScriptLoaded) {
+          await new Promise((resolve, reject) => {
+            if (document.getElementById('paypal-sdk')) { resolve(); return; }
+            const s = document.createElement('script');
+            s.id = 'paypal-sdk';
+            s.src = 'https://www.paypal.com/sdk/js?client-id=AfnRzfx1HL1sXR05GMPKV5TnGA2yGiCjYwzRIwaP0CVXBOYooNxvW-jqZ_YcFHWFLMq0GN1QGd6Bg5eO&currency=USD&intent=capture';
+            s.onload = resolve;
+            s.onerror = () => reject(new Error('PayPal SDK failed to load'));
+            document.head.appendChild(s);
+          });
+          window.__paypalScriptLoaded = true;
+        }
+        // Close the pack list, show PayPal button area
+        const packsEl = $('#coinPacks');
+        const origHTML = packsEl.innerHTML;
+        packsEl.innerHTML = `
+          <div class="text-center py-4">
+            <p class="text-sm font-semibold mb-1">${p.coins.toLocaleString()} coins${p.bonus ? ' <span class="text-gold">+' + p.bonus + ' bonus</span>' : ''}</p>
+            <p class="text-xs text-white/50">Total: $${p.usd.toFixed(2)}</p>
+          </div>
+          <div id="paypalButtonContainer" class="min-h-[50px] flex items-center justify-center"></div>
+          <button id="paypalBack" class="w-full mt-2 rounded-xl border border-white/10 py-2 text-sm text-white/60 hover:text-white">\u2190 Back to packages</button>
+        `;
+        $('#paypalBack').addEventListener('click', () => { packsEl.innerHTML = origHTML; rebindPackButtons(); });
+        // Render PayPal button
+        paypal.Buttons({
+          style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', height: 42 },
+          createOrder: async (data, actions) => {
+            return actions.order.create({
+              purchase_units: [{
+                description: `HairFlow ${p.coins} Coins${p.bonus ? ' +' + p.bonus + ' bonus' : ''}`,
+                amount: { currency_code: 'USD', value: p.usd.toFixed(2) },
+              }],
+            });
+          },
+          onApprove: async (data, actions) => {
+            const details = await actions.order.capture();
+            if (details.status === 'COMPLETED') {
+              await updateDoc(doc(db,'users', state.user.uid), { coins: increment(total) });
+              await addDoc(collection(db,'transactions'), { userId: state.user.uid, type:'buy_coins', amount: total, unit:'coin', paypalOrderId: data.orderID, detail:`PayPal $${p.usd} - ${p.coins} coins${p.bonus?` +${p.bonus} bonus`:''}`, createdAt: serverTimestamp() });
+              state.profile.coins = (state.profile.coins||0) + total;
+              syncCoinsUI();
+              const ppBtn = $('#paypalButtonContainer');
+              ppBtn.innerHTML = '<div class="text-center py-3"><svg class="h-10 w-10 text-green-400 mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg><p class="text-sm font-semibold text-green-400">Payment Successful!</p><p class="text-xs text-white/50">+' + total + ' coins added</p></div>';
+              toast('Coins added via PayPal', {desc:`+${total} coins`, kind:'success'});
+              setTimeout(closeCoinModal, 2000);
+            } else {
+              toast('Payment not completed', {kind:'error'});
+            }
+          },
+          onError: (err) => { toast('PayPal error: ' + (err.message||'Unknown'), {kind:'error'}); },
+          onCancel: () => { toast('Payment cancelled', {kind:'error'}); },
+        }).render('#paypalButtonContainer');
+      } catch(e) { toast(e.message,{kind:'error'}); btn.querySelector('.pack-label').textContent='Buy'; }
+    }
+    function rebindPackButtons() { $$('.pack-btn').forEach(b => b.addEventListener('click', () => buyCoins(b.dataset.pack, b))); }
+
+    /* ============ LIVE ============ */
+    function renderLive(root) {
+      if (!state.profile) { root.innerHTML = signedOutMsg('Live'); return; }
+      state.liveMode = 'browse';
+      renderLiveBrowse(root);
+    }
+    function renderLiveBrowse(root) {
+      root.innerHTML = `
+        <div class="h-full overflow-y-auto hf-scroll pb-24">
+          <div class="sticky top-0 z-20 bg-gradient-to-b from-black/90 to-transparent pt-[env(safe-area-inset-top)]">
+            <div class="px-4 pt-4 pb-3 flex items-center justify-between"><div class="flex items-center gap-2"><svg class="h-5 w-5 text-neon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg><h1 class="text-lg font-semibold">Live Now</h1></div><span id="liveCount" class="text-xs text-white/50">0 streaming</span></div>
+          </div>
+          <div class="mx-4 mt-2 rounded-3xl border border-neon/30 bg-gradient-to-br from-neon/10 to-transparent p-5">
+            <div class="flex items-center gap-2 mb-1"><span class="h-2.5 w-2.5 rounded-full bg-neon anim-live-dot"></span><span class="text-sm font-semibold">Go Live</span></div>
+            <p class="text-xs text-white/50 mb-3">${state.profile.gender==='female'?'Female creators earn USD from every gift received.':'You can stream, but gifting earnings are enabled for female creators only.'}</p>
+            <input id="liveTitle" placeholder="Stream title (optional)" class="w-full rounded-xl bg-black/40 border border-white/10 focus:border-neon outline-none px-3.5 py-2.5 text-sm mb-3"/>
+            <button id="goLiveBtn" class="w-full rounded-xl gradient-neon py-3 font-semibold text-white glow-neon flex items-center justify-center gap-2"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49"/></svg>Start Full-Screen Live</button>
+          </div>
+          <div class="px-4 mt-6"><h2 class="text-sm font-semibold text-white/50 mb-3">Top Live Creators</h2><div id="streamsGrid" class="grid grid-cols-2 gap-3"></div></div>
+        </div>`;
+      $('#goLiveBtn').addEventListener('click', startLive);
+      // subscribe to active streams
+      if (state.unsub.streams) state.unsub.streams();
+      const q = query(collection(db,'streams'), where('status','==','active'), limit(30));
+      state.unsub.streams = onSnapshot(q, (snap) => {
+        const streams = []; snap.forEach(d => { const s=d.data(); s.id=d.id; streams.push(s); });
+        streams.sort((a, b) => (b.startedAt?.toMillis?.()||0) - (a.startedAt?.toMillis?.()||0));
+        $('#liveCount').textContent = `${streams.length} streaming`;
+        const grid = $('#streamsGrid');
+        if (streams.length === 0) { grid.innerHTML = '<div class="col-span-2 text-center py-12 text-sm text-white/50">No one is live right now. Be the first!</div>'; return; }
+        grid.innerHTML = streams.map(s => streamCardHTML(s)).join('');
+        $$('.stream-card', grid).forEach(c => c.addEventListener('click', () => joinLive(c.dataset.id)));
+      }, (err) => { $('#streamsGrid').innerHTML = `<div class="col-span-2 text-center py-12 text-sm text-white/50">Live feed error: ${err.message}</div>`; });
+    }
+    function streamCardHTML(s) {
+      return `<button data-id="${s.id}" class="stream-card relative aspect-[3/4] rounded-2xl overflow-hidden border border-white/10 group">${s.hostAvatar?`<img src="${s.hostAvatar}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition" alt=""/>`:''}<div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div><div class="absolute top-2 left-2 flex items-center gap-1.5 rounded-full bg-neon px-2 py-0.5"><span class="h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span><span class="text-[10px] font-bold uppercase">Live</span></div><div class="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/50 backdrop-blur px-2 py-0.5"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="text-[10px] font-semibold">${fmtCount(s.viewers||0)}</span></div><div class="absolute bottom-2 left-2 right-2 text-left"><p class="text-sm font-semibold truncate">${s.hostName||'Creator'}</p><p class="text-[11px] text-white/70 truncate">${s.title||'Live stream'}</p></div></button>`;
+    }
+
+    async function startLive() {
+      const title = $('#liveTitle').value.trim() || `${state.profile.displayName} is live`;
+      const btn = $('#goLiveBtn');
+      btn.innerHTML = '<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> Starting…';
+      try {
+        const ref = await addDoc(collection(db,'streams'), {
+          hostId: state.user.uid,
+          hostName: state.profile.displayName,
+          hostAvatar: state.profile.avatarUrl,
+          hostGender: state.profile.gender,
+          title, status:'active', viewers:0, startedAt: serverTimestamp(),
+          canEarn: state.profile.gender === 'female',
+        });
+        state.activeStream = { id: ref.id, title, hostName: state.profile.displayName, hostAvatar: state.profile.avatarUrl, hostGender: state.profile.gender, hostId: state.user.uid, canEarn: state.profile.gender==='female' };
+        state.liveMode = 'host';
+        renderLiveHost($('#viewRoot'));
+      } catch(e) { toast(e.message,{kind:'error'}); btn.innerHTML='<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49"/></svg>Start Full-Screen Live'; }
+    }
+
+    async function joinLive(streamId) {
+      // fetch stream
+      const sdoc = await getDoc(doc(db,'streams', streamId));
+      if (!sdoc.exists()) return toast('Stream not found',{kind:'error'});
+      state.activeStream = sdoc.data(); state.activeStream.id = streamId;
+      state.liveMode = 'viewer';
+      renderLiveViewer($('#viewRoot'));
+    }
+
+    function renderLiveHost(root) {
+      root.innerHTML = `
+        <div class="relative h-full w-full bg-black overflow-hidden">
+          <video id="hostVideo" muted playsinline class="absolute inset-0 w-full h-full object-cover" style="transform:scaleX(-1)"></video>
+          <div id="hostCamOff" class="hidden-x absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/50"><svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10M1 1l22 22"/></svg><span class="text-sm">Camera is off</span></div>
+          <div id="hostCamErr" class="hidden-x absolute inset-0 flex flex-col items-center justify-center gap-2 px-8 text-center text-white/50"><svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10M1 1l22 22"/></svg><span class="text-sm" id="hostCamErrText">Camera/mic access denied. Chat & gifting still work.</span></div>
+          <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/70 pointer-events-none"></div>
+          <div class="absolute top-0 inset-x-0 z-30 pt-[env(safe-area-inset-top)]">
+            <div class="flex items-center justify-between px-4 pt-4">
+              <button id="hostExit" class="h-9 w-9 rounded-full bg-black/40 backdrop-blur flex items-center justify-center"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+              <div class="flex items-center gap-2"><span class="flex items-center gap-1.5 rounded-full bg-neon px-2.5 py-1"><span class="h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span><span class="text-[11px] font-bold uppercase">Live</span></span><span class="flex items-center gap-1.5 rounded-full bg-black/50 backdrop-blur px-2.5 py-1"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span id="hostViewers" class="text-xs font-semibold">0</span></span></div>
+            </div>
+            <div class="px-4 pt-2"><p class="text-sm font-semibold">${state.activeStream.title}</p><p class="text-xs text-white/70">@${state.profile.username}</p></div>
+          </div>
+          <div class="absolute right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-3">
+            <button id="btnFlip" class="flex flex-col items-center gap-1"><span class="h-11 w-11 rounded-full bg-black/40 backdrop-blur border border-white/15 flex items-center justify-center"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M3 21v-5h5"/></svg></span><span class="text-[10px] font-medium text-white/80">Flip</span></button>
+            <button id="btnMic" class="flex flex-col items-center gap-1"><span class="mic-span h-11 w-11 rounded-full bg-black/40 backdrop-blur border border-white/15 flex items-center justify-center"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0M12 19v3"/></svg></span><span class="mic-lbl text-[10px] font-medium text-white/80">Mute</span></button>
+            <button id="btnCam" class="flex flex-col items-center gap-1"><span class="cam-span h-11 w-11 rounded-full bg-black/40 backdrop-blur border border-white/15 flex items-center justify-center"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span class="cam-lbl text-[10px] font-medium text-white/80">Cam Off</span></button>
+            <button id="btnEnd" class="flex flex-col items-center gap-1"><span class="h-11 w-11 rounded-full bg-neon/90 border border-neon glow-neon flex items-center justify-center"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span><span class="text-[10px] font-medium text-white/80">End</span></button>
+          </div>
+          <div id="floatGifts" class="absolute right-4 bottom-44 z-40 flex flex-col items-end gap-2 pointer-events-none"></div>
+          <div class="absolute left-0 bottom-0 right-0 z-30 pb-3">
+            <div id="liveChat" class="max-h-[40vh] overflow-y-auto hf-scroll px-4 space-y-1.5"></div>
+            <div class="px-3 pt-2 flex items-center gap-2">
+              <div class="flex-1 flex items-center gap-2 rounded-full bg-black/50 backdrop-blur border border-white/15 px-4 py-2"><input id="chatInput" placeholder="Say something…" class="flex-1 bg-transparent outline-none text-sm placeholder:text-white/40"/><button id="chatSend"><svg class="h-4 w-4 text-neon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+            </div>
+          </div>
+        </div>`;
+      $('#hostExit').addEventListener('click', () => endLive(false));
+      $('#btnEnd').addEventListener('click', () => endLive(true));
+      $('#btnFlip').addEventListener('click', () => { state.facing = state.facing==='user'?'environment':'user'; startHostCamera(); });
+      $('#btnMic').addEventListener('click', toggleMic);
+      $('#btnCam').addEventListener('click', toggleCam);
+      $('#chatSend').addEventListener('click', sendHostChat);
+      $('#chatInput').addEventListener('keydown', (e) => { if(e.key==='Enter') sendHostChat(); });
+      startHostCamera();
+      joinStreamRoom(true);
+    }
+
+    async function startHostCamera() {
+      try {
+        state.mediaStream?.getTracks().forEach(t => t.stop());
+        const s = await navigator.mediaDevices.getUserMedia({ video:{ facingMode: state.facing }, audio:true });
+        state.mediaStream = s;
+        const v = $('#hostVideo');
+        v.srcObject = s; await v.play();
+        $('#hostCamErr').classList.add('hidden-x');
+        applyTrackStates();
+      } catch(e) {
+        $('#hostCamErr').classList.remove('hidden-x');
+        $('#hostCamOff').classList.add('hidden-x');
+      }
+    }
+    function toggleMic() {
+      state.micOn = !state.micOn;
+      (state.mediaStream?.getAudioTracks()||[]).forEach(t => t.enabled = state.micOn);
+      const span = $('.mic-span'); const lbl = $('.mic-lbl');
+      if (state.micOn) { span.className='mic-span h-11 w-11 rounded-full bg-black/40 backdrop-blur border border-white/15 flex items-center justify-center'; span.innerHTML='<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0M12 19v3"/></svg>'; lbl.textContent='Mute'; }
+      else { span.className='mic-span h-11 w-11 rounded-full bg-black/40 backdrop-blur border border-neon flex items-center justify-center'; span.innerHTML='<svg class="h-5 w-5 text-neon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/></svg>'; lbl.textContent='Unmute'; }
+    }
+    function toggleCam() {
+      state.camOn = !state.camOn;
+      (state.mediaStream?.getVideoTracks()||[]).forEach(t => t.enabled = state.camOn);
+      $('#hostCamOff').classList.toggle('hidden-x', state.camOn);
+      const span = $('.cam-span'); const lbl = $('.cam-lbl');
+      if (state.camOn) { span.className='cam-span h-11 w-11 rounded-full bg-black/40 backdrop-blur border border-white/15 flex items-center justify-center'; span.innerHTML='<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>'; lbl.textContent='Cam Off'; }
+      else { span.className='cam-span h-11 w-11 rounded-full bg-black/40 backdrop-blur border border-neon flex items-center justify-center'; span.innerHTML='<svg class="h-5 w-5 text-neon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10M1 1l22 22"/></svg>'; lbl.textContent='Cam On'; }
+    }
+    function applyTrackStates() {
+      (state.mediaStream?.getAudioTracks()||[]).forEach(t => t.enabled = state.micOn);
+      (state.mediaStream?.getVideoTracks()||[]).forEach(t => t.enabled = state.camOn);
+    }
+    function sendHostChat() {
+      const inp = $('#chatInput'); const text = inp.value.trim(); if(!text) return;
+      addDoc(collection(db,'streams', state.activeStream.id, 'messages'), { streamId: state.activeStream.id, uid: state.user.uid, username: state.profile.username, displayName: state.profile.displayName, avatarUrl: state.profile.avatarUrl, text, createdAt: serverTimestamp() });
+      inp.value = '';
+    }
+    async function endLive(showEndScreen) {
+      try { await updateDoc(doc(db,'streams', state.activeStream.id), { status:'ended', endedAt: serverTimestamp() }); } catch {}
+      cleanupLive();
+      if (showEndScreen) {
+        const root = $('#viewRoot');
+        root.innerHTML = `<div class="h-full w-full flex flex-col items-center justify-center text-center px-8 gap-3"><div class="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center"><svg class="h-8 w-8 text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49"/></svg></div><h2 class="text-xl font-bold">Stream Ended</h2><p class="text-sm text-white/50">Thanks for going live, ${state.profile.displayName}.</p>${state.profile.gender==='female'?'<p class="text-sm text-gold">Your earnings have been added to your wallet.</p>':''}<button id="backToLive" class="mt-4 rounded-full gradient-neon px-6 py-3 font-semibold">Back to Live</button></div>`;
+        $('#backToLive').addEventListener('click', () => { state.liveMode='browse'; renderLive($('#viewRoot')); });
+      } else {
+        state.liveMode='browse'; renderLive($('#viewRoot'));
+      }
+    }
+
+    function renderLiveViewer(root) {
+      const s = state.activeStream;
+      root.innerHTML = `
+        <div class="relative h-full w-full bg-black overflow-hidden">
+          ${s.hostAvatar?`<img src="${s.hostAvatar}" class="absolute inset-0 w-full h-full object-cover" alt=""/>`:''}
+          <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/80 pointer-events-none"></div>
+          <div class="absolute top-0 inset-x-0 z-30 pt-[env(safe-area-inset-top)]">
+            <div class="flex items-center justify-between px-4 pt-4">
+              <button id="viewerExit" class="h-9 w-9 rounded-full bg-black/40 backdrop-blur flex items-center justify-center"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+              <div class="flex items-center gap-2"><span class="flex items-center gap-1.5 rounded-full bg-neon px-2.5 py-1"><span class="h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span><span class="text-[11px] font-bold uppercase">Live</span></span><span class="flex items-center gap-1.5 rounded-full bg-black/50 backdrop-blur px-2.5 py-1"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span id="viewerCount" class="text-xs font-semibold">${s.viewers||0}</span></span></div>
+            </div>
+            <div class="px-4 pt-3 flex items-center gap-3">
+              <div class="h-12 w-12 rounded-full overflow-hidden border-2 border-white/80">${s.hostAvatar?`<img src="${s.hostAvatar}" class="w-full h-full object-cover" alt=""/>`:''}</div>
+              <div class="flex-1 min-w-0"><p class="font-semibold truncate">${s.hostName||'Creator'}</p><p class="text-xs text-white/70 truncate">@${s.hostName||''}</p></div>
+              <button id="viewerFollow" class="rounded-full gradient-neon px-4 py-1.5 text-xs font-semibold">Follow</button>
+            </div>
+            <div class="px-4 pt-2"><p class="text-sm text-white/90">${s.title||''}</p>${!s.canEarn?'<p class="text-[11px] text-gold/80 mt-0.5">Gifting disabled — host is not eligible for earnings.</p>':''}</div>
+          </div>
+          <div id="floatGifts" class="absolute right-4 bottom-44 z-40 flex flex-col items-end gap-2 pointer-events-none"></div>
+          <div class="absolute left-0 bottom-0 right-0 z-30 pb-3">
+            <div id="liveChat" class="max-h-[40vh] overflow-y-auto hf-scroll px-4 space-y-1.5"></div>
+            <div class="px-3 pt-2 flex items-center gap-2">
+              <div class="flex-1 flex items-center gap-2 rounded-full bg-black/50 backdrop-blur border border-white/15 px-4 py-2"><input id="chatInput" placeholder="Say something…" class="flex-1 bg-transparent outline-none text-sm placeholder:text-white/40"/><button id="chatSend"><svg class="h-4 w-4 text-neon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+              ${s.canEarn?`<button id="giftBtn" class="h-10 w-10 rounded-full gradient-gold flex items-center justify-center glow-gold"><svg class="h-5 w-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></button>`:''}
+            </div>
+          </div>
+          <div id="giftTray" class="hidden-x absolute inset-x-0 bottom-0 z-50 pb-2"><div class="mx-3 rounded-3xl bg-[#0d0d0f]/95 backdrop-blur-xl border border-white/10 p-4"><div class="flex items-center justify-between mb-3"><div class="flex items-center gap-2"><svg class="h-4 w-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/></svg><span class="text-sm font-semibold">Send a Gift</span></div><div class="flex items-center gap-1.5 text-xs"><svg class="h-3.5 w-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><span class="font-semibold">${state.profile.coins||0}</span><button id="trayBuy" class="ml-1 text-gold underline">Buy</button></div></div><div class="grid grid-cols-3 gap-3">${GIFTS.map(g=>`<button data-gift="${g.key}" class="gift-opt flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[.03] p-3 hover:border-gold/50 transition"><div class="h-12 w-12 rounded-full bg-gradient-to-br ${g.gradient} flex items-center justify-center text-2xl">${g.emoji}</div><span class="text-xs font-medium">${g.name}</span><span class="flex items-center gap-1 text-[11px] text-gold"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>${g.coins}</span></button>`).join('')}</div></div></div>
+        </div>`;
+      $('#viewerExit').addEventListener('click', leaveLive);
+      $('#viewerFollow').addEventListener('click', () => toast(`Following ${s.hostName}`));
+      $('#chatSend').addEventListener('click', sendViewerChat);
+      $('#chatInput').addEventListener('keydown', (e) => { if(e.key==='Enter') sendViewerChat(); });
+      $('#giftBtn')?.addEventListener('click', () => $('#giftTray').classList.toggle('hidden-x'));
+      $('#trayBuy')?.addEventListener('click', () => { $('#giftTray').classList.add('hidden-x'); openCoinModal(); });
+      $$('.gift-opt').forEach(b => b.addEventListener('click', () => sendGift(b.dataset.gift)));
+      joinStreamRoom(false);
+    }
+    function sendViewerChat() {
+      const inp = $('#chatInput'); const text = inp.value.trim(); if(!text) return;
+      addDoc(collection(db,'streams', state.activeStream.id, 'messages'), { streamId: state.activeStream.id, uid: state.user.uid, username: state.profile.username, displayName: state.profile.displayName, avatarUrl: state.profile.avatarUrl, text, createdAt: serverTimestamp() });
+      inp.value = '';
+    }
+    async function sendGift(giftKey) {
+      const g = GIFTS.find(x => x.key === giftKey);
+      if ((state.profile.coins||0) < g.coins) {
+        toast('Not enough coins', {desc:`Need ${g.coins-(state.profile.coins||0)} more`, kind:'error'});
+        $('#giftTray').classList.add('hidden-x'); openCoinModal(); return;
+      }
+      try {
+        await updateDoc(doc(db,'users', state.user.uid), { coins: increment(-g.coins) });
+        await addDoc(collection(db,'gifts'), { streamId: state.activeStream.id, senderId: state.user.uid, senderName: state.profile.displayName, senderAvatar: state.profile.avatarUrl, receiverId: state.activeStream.hostId, giftKey: g.key, giftName: g.name, coinCost: g.coins, createdAt: serverTimestamp() });
+        await addDoc(collection(db,'transactions'), { userId: state.user.uid, type:'send_gift', amount: g.coins, unit:'coin', detail:`Sent ${g.name} to ${state.activeStream.hostName}`, createdAt: serverTimestamp() });
+        // host earns (only female)
+        if (state.activeStream.canEarn) {
+          await updateDoc(doc(db,'users', state.activeStream.hostId), { balance: increment(EARN.giftToUsd(g.coins)) });
+          await addDoc(collection(db,'transactions'), { userId: state.activeStream.hostId, type:'receive_gift', amount: EARN.giftToUsd(g.coins), unit:'usd', detail:`Received ${g.name} from ${state.profile.displayName}`, createdAt: serverTimestamp() });
+        }
+        // broadcast via "giftMessages" subcollection? we use chat message + floating
+        await addDoc(collection(db,'streams', state.activeStream.id, 'messages'), { streamId: state.activeStream.id, uid:'system', username:'system', displayName: state.profile.displayName, avatarUrl: state.profile.avatarUrl, text:`sent ${g.emoji} ${g.name}`, isGift:true, createdAt: serverTimestamp() });
+        state.profile.coins -= g.coins;
+        syncCoinsUI();
+        $('#giftTray').classList.add('hidden-x');
+        toast(`${g.emoji} ${g.name} sent!`, {kind:'success'});
+        floatGift(g, state.profile.displayName);
+      } catch(e) { toast(e.message,{kind:'error'}); }
+    }
+    function floatGift(g, from) {
+      const layer = $('#floatGifts'); if(!layer) return;
+      const f = el(`<div class="flex items-center gap-2 rounded-full bg-black/60 backdrop-blur border border-gold/40 px-3 py-1.5 anim-float-up"><span class="text-xl">${g.emoji}</span><span class="text-xs"><b>${from}</b> sent ${g.name}</span></div>`);
+      layer.appendChild(f); setTimeout(()=>f.remove(), 3500);
+    }
+
+    function joinStreamRoom(isHost) {
+      const sid = state.activeStream.id;
+      // increment viewers
+      updateDoc(doc(db,'streams', sid), { viewers: increment(1) });
+      // cleanup on leave
+      state._leaveHandler = () => { updateDoc(doc(db,'streams', sid), { viewers: increment(-1) }); };
+      window.addEventListener('beforeunload', state._leaveHandler);
+      // subscribe viewer count + chat
+      state.unsub.stream = onSnapshot(doc(db,'streams', sid), (d) => {
+        const s = d.data(); if(!s) return;
+        const c = isHost ? $('#hostViewers') : $('#viewerCount'); if(c) c.textContent = s.viewers||0;
+        if (!isHost && s.status === 'ended') { toast('Host ended the stream'); leaveLive(); }
+      });
+      const cq = query(collection(db,'streams', sid, 'messages'), orderBy('createdAt','asc'), limit(60));
+      state.unsub.messages = onSnapshot(cq, (snap) => {
+        const chat = $('#liveChat'); if(!chat) return;
+        chat.innerHTML = '';
+        snap.forEach(d => {
+          const m = d.data();
+          const node = el(`<div class="flex items-start gap-2 text-xs max-w-[80%]">${m.avatarUrl?`<img src="${m.avatarUrl}" class="h-5 w-5 rounded-full object-cover shrink-0 mt-0.5"/>`:'<div class="h-5 w-5 rounded-full bg-white/10 shrink-0 mt-0.5"></div>'}<div class="leading-snug"><span class="font-semibold ${m.isGift?'text-gold':'text-neon'}">${m.displayName}</span> <span class="${m.isGift?'text-gold':'text-white/90'}">${m.text}</span></div></div>`);
+          chat.appendChild(node);
+        });
+        chat.scrollTop = chat.scrollHeight;
+      });
+    }
+    function leaveLive() {
+      cleanupLive();
+      state.liveMode = 'browse';
+      renderLive($('#viewRoot'));
+    }
+    function cleanupLive() {
+      state.mediaStream?.getTracks().forEach(t => t.stop());
+      state.mediaStream = null;
+      if (state._leaveHandler) { try { state._leaveHandler(); } catch{} window.removeEventListener('beforeunload', state._leaveHandler); state._leaveHandler = null; }
+      if (state.unsub.stream) { state.unsub.stream(); state.unsub.stream = null; }
+      if (state.unsub.messages) { state.unsub.messages(); state.unsub.messages = null; }
+      if (state.unsub.streams) { state.unsub.streams(); state.unsub.streams = null; }
+    }
+
+    /* ============ UPLOAD ============ */
+    function renderUpload(root) {
+      if (!state.profile) { root.innerHTML = signedOutMsg('Upload'); return; }
+      root.innerHTML = `
+        <div class="h-[100dvh] overflow-y-auto hf-scroll pb-24">
+          <div class="sticky top-0 z-20 bg-gradient-to-b from-black/90 to-transparent pt-[env(safe-area-inset-top)]"><div class="px-4 pt-4 pb-3 flex items-center gap-2"><svg class="h-5 w-5 text-neon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><h1 class="text-lg font-semibold">Upload</h1></div></div>
+          <form id="uploadForm" class="px-4 space-y-4 mt-2">
+            <div><label class="text-xs text-white/50 mb-2 block">Category</label><div class="grid grid-cols-3 gap-2" id="upCats">${CATEGORIES.map(c=>`<button type="button" data-cat="${c.key}" class="up-cat rounded-2xl border p-3 text-left transition border-white/10 bg-white/[.03]"><div class="flex items-center gap-1.5">${c.locked?'<svg class="h-3 w-3 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>':''}<span class="text-sm font-semibold">${c.short}</span></div><p class="text-[10px] text-white/50 mt-1 leading-tight">${c.tagline}</p></button>`).join('')}</div></div>
+            <div id="up18Box" class="hidden-x rounded-2xl border border-gold/30 bg-gold/[.05] p-3.5"><div class="flex items-center gap-2 mb-1.5"><svg class="h-4 w-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="text-sm font-semibold text-gold">Premium 18+ Content Rules</span></div><p class="text-xs text-white/50 leading-relaxed">Premium content must be strictly hair-related and 18+. All uploads are verified by admins. Unlocks cost <b class="text-gold">${PREMIUM_PRICE} coins</b> — you earn the equivalent in USD per unlock.</p><button type="button" id="upConfirm" class="mt-3 flex items-center gap-2 text-xs"><span id="upConfirmBox" class="h-5 w-5 rounded-md border border-white/20 flex items-center justify-center"></span><span class="text-white/50">I confirm this content is 18+, hair-related, and follows community guidelines.</span></button></div>
+            <div><label class="text-xs text-white/50 mb-1.5 block">Title</label><input id="upTitle" placeholder="Give your video a title" class="w-full rounded-xl bg-white/[.04] border border-white/10 focus:border-neon outline-none px-3.5 py-3 text-sm"/></div>
+            <div><label class="text-xs text-white/50 mb-1.5 block">Description</label><textarea id="upDesc" rows="3" placeholder="Describe your video…" class="w-full rounded-xl bg-white/[.04] border border-white/10 focus:border-neon outline-none px-3.5 py-3 text-sm resize-none"></textarea></div>
+            <div><label class="text-xs text-white/50 mb-1.5 block">Video file</label><input id="upFile" type="file" accept="video/*" class="hidden-x"/><button type="button" id="upFileBtn" class="w-full rounded-2xl border border-dashed border-white/20 bg-white/[.02] p-5 flex flex-col items-center gap-2 hover:border-neon/50 transition"><svg class="h-7 w-7 text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span id="upFileLbl" class="text-sm font-medium">Tap to select video</span><span class="text-[11px] text-white/50">MP4, MOV up to 100MB</span></button></div>
+            <div><label class="text-xs text-white/50 mb-1.5 block">…or paste a video URL</label><input id="upUrl" placeholder="https://…" class="w-full rounded-xl bg-white/[.04] border border-white/10 focus:border-neon outline-none px-3.5 py-3 text-sm"/></div>
+            <div><label class="text-xs text-white/50 mb-1.5 block">Thumbnail (optional)</label><input id="upThumb" type="file" accept="image/*" class="hidden-x"/><button type="button" id="upThumbBtn" class="w-full rounded-xl bg-white/[.04] border border-white/10 focus:border-neon px-3.5 py-3 text-sm text-left" id="upThumbLbl">Choose thumbnail image</button></div>
+            <button type="submit" id="upSubmit" class="w-full rounded-2xl gradient-neon py-3.5 font-semibold text-white glow-neon flex items-center justify-center gap-2"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Publish Video</button>
+            <div class="rounded-xl border border-white/10 bg-white/[.02] p-3 flex items-start gap-2"><svg class="h-4 w-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><p class="text-[11px] text-white/50 leading-relaxed">You earn USD for every view, like, and share. Premium unlocks and live gifts add to your wallet.${state.profile.gender!=='female'?' Live-stream gift earnings apply to female creators only.':''}</p></div>
+          </form>
+        </div>`;
+      let upCat = 'solo'; let up18 = false;
+      const setCatUI = () => { $$('.up-cat').forEach(b => { const a=b.dataset.cat===upCat; b.className=`up-cat rounded-2xl border p-3 text-left transition ${a?(upCat==='premium'?'border-gold bg-gold/10':'border-neon bg-neon/10'):'border-white/10 bg-white/[.03]'}`; }); $('#up18Box').classList.toggle('hidden-x', upCat!=='premium'); };
+      setCatUI();
+      $$('.up-cat').forEach(b => b.addEventListener('click', () => { upCat=b.dataset.cat; setCatUI(); }));
+      $('#upConfirm').addEventListener('click', () => { up18=!up18; const b=$('#upConfirmBox'); b.className=`h-5 w-5 rounded-md flex items-center justify-center ${up18?'bg-gold border-gold':'border border-white/20'}`; b.innerHTML=up18?'<svg class="h-3.5 w-3.5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>':''; });
+      let fileSel=null, thumbSel=null;
+      $('#upFileBtn').addEventListener('click', () => $('#upFile').click());
+      $('#upFile').addEventListener('change', (e) => { fileSel=e.target.files[0]; if(fileSel) $('#upFileLbl').textContent=fileSel.name; });
+      $('#upThumbBtn').addEventListener('click', () => $('#upThumb').click());
+      $('#upThumb').addEventListener('change', (e) => { thumbSel=e.target.files[0]; if(thumbSel) $('#upThumbBtn').textContent=thumbSel.name; });
+      $('#uploadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = $('#upTitle').value.trim(); if(!title) return toast('Add a title',{kind:'error'});
+        if (upCat==='premium' && !up18) return toast('Confirm the 18+ content rules',{kind:'error'});
+        const urlField = $('#upUrl').value.trim();
+        if (!fileSel && !urlField) return toast('Provide a video file or URL',{kind:'error'});
+        const btn = $('#upSubmit'); btn.disabled=true; btn.innerHTML='<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> Uploading…';
+        try {
+          let videoUrl = urlField;
+          if (fileSel) {
+            videoUrl = await cloudinaryUpload(fileSel, 'videos', 'video');
+          }
+          let thumbUrl = null;
+          if (thumbSel) {
+            thumbUrl = await cloudinaryUpload(thumbSel, 'thumbs', 'image');
+          }
+          await addDoc(collection(db,'videos'), {
+            authorId: state.user.uid, authorName: state.profile.username, authorAvatar: state.profile.avatarUrl, authorVerified: state.profile.ageVerified,
+            title, description: $('#upDesc').value.trim(), category: upCat, videoUrl, thumbnailUrl: thumbUrl,
+            views:0, likesCount:0, sharesCount:0, likedBy:[], premiumPrice: upCat==='premium'?PREMIUM_PRICE:0, createdAt: serverTimestamp(),
+          });
+          toast('Uploaded!', {desc:'Your video is now live', kind:'success'});
+          state.view='feed'; state.category=upCat; renderView();
+        } catch(err) { toast(err.message,{kind:'error'}); btn.disabled=false; btn.innerHTML='<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Publish Video'; }
+      });
+    }
+
+    /* ============ WALLET ============ */
+    async function renderWallet(root) {
+      if (!state.profile) { root.innerHTML = signedOutMsg('Wallet'); return; }
+      root.innerHTML = `<div class="h-[100dvh] overflow-y-auto hf-scroll pb-24"><div class="sticky top-0 z-20 bg-gradient-to-b from-black/90 to-transparent pt-[env(safe-area-inset-top)]"><div class="px-4 pt-4 pb-3 flex items-center gap-2"><svg class="h-5 w-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5"/></svg><h1 class="text-lg font-semibold">Wallet</h1></div></div><div class="px-4 mt-2"><div id="walletCard" class="rounded-3xl border border-gold/30 bg-gradient-to-br from-gold/10 via-neon/5 to-transparent p-5 relative overflow-hidden"><p class="text-xs text-white/50">Available balance</p><p id="walletBal" class="text-4xl font-bold mt-1 text-gradient-gold">${fmtMoney(state.profile.balance)}</p><div class="mt-4 flex items-center gap-2"><div class="flex-1 rounded-xl bg-black/40 border border-white/10 px-3 py-2.5 flex items-center justify-between"><div class="flex items-center gap-1.5"><svg class="h-4 w-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg><span id="walletCoins" class="text-sm font-semibold">${state.profile.coins||0} coins</span></div><button id="wBuy" class="text-xs text-gold flex items-center gap-0.5">Buy <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="mt-4 p-3.5 rounded-2xl border border-white/10 bg-white/[.02]"><p class="text-xs text-white/50 mb-2 font-medium">Withdraw to PayPal</p><div class="space-y-2"><input id="wdEmail" type="email" placeholder="PayPal email address" value="${state.profile.paypalEmail||''}" class="w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-gold"/><div class="flex gap-2"><input id="wdAmt" placeholder="Amount ($)" type="number" min="1" step="0.01" class="flex-1 rounded-xl bg-black/40 border border-white/10 px-3 py-2.5 text-sm outline-none focus:border-gold"/><button id="wdBtn" class="rounded-xl gradient-gold px-5 py-2.5 text-sm font-semibold text-black flex items-center gap-1.5 whitespace-nowrap"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Payout</button></div><p class="text-[10px] text-white/40 mt-1.5">Minimum $10.00. Payouts processed within 24-48 hours.</p></div></div></div></div><div class="px-4 mt-5"><h2 class="text-sm font-semibold text-white/50 mb-3">Recent Activity</h2><div id="txList" class="space-y-2"><div class="text-center text-white/50 py-6 text-sm">Loading...</div></div></div></div>`;
+      $('#wBuy').addEventListener('click', openCoinModal);
+      $('#wdBtn').addEventListener('click', async () => {
+        const email = ($('#wdEmail').value || '').trim();
+        const amt = Number($('#wdAmt').value);
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Enter a valid PayPal email',{kind:'error'});
+        if (!amt || amt < 10) return toast('Minimum withdrawal is $10.00',{kind:'error'});
+        if (amt > (state.profile.balance||0)) return toast('Amount exceeds balance',{kind:'error'});
+        const btn = $('#wdBtn'); btn.disabled = true; btn.innerHTML = '<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+        try {
+          await updateDoc(doc(db,'users', state.user.uid), { balance: increment(-amt), paypalEmail: email });
+          const payoutRef = await addDoc(collection(db,'payouts'), { userId: state.user.uid, userEmail: state.user.email, username: state.profile.username, displayName: state.profile.displayName, avatarUrl: state.profile.avatarUrl, amount: amt, currency: 'USD', paypalEmail: email, status: 'pending', detail: `PayPal payout to ${email}`, requestedAt: serverTimestamp(), processedAt: null, processedBy: null, note: '' });
+          await addDoc(collection(db,'transactions'), { userId: state.user.uid, type:'withdraw', amount: amt, unit:'usd', payoutId: payoutRef.id, paypalEmail: email, status:'pending', detail:`PayPal payout to ${email}`, createdAt: serverTimestamp() });
+          state.profile.balance -= amt;
+          state.profile.paypalEmail = email;
+          syncCoinsUI();
+          toast('Payout requested', {desc:`${fmtMoney(amt)} will be sent to ${email} within 24-48 hours`, kind:'success'});
+          renderWallet(root);
+        } catch(e){ toast(e.message,{kind:'error'}); btn.disabled = false; btn.innerHTML = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Payout'; }
+      });
+      // load transactions - single filter, client sort to avoid index
+      const tq = query(collection(db,'transactions'), where('userId','==', state.user.uid), limit(60));
+      try {
+        const snap = await getDocs(tq);
+        const list = $('#txList');
+        if (snap.empty) { list.innerHTML = '<p class="text-sm text-white/50 text-center py-6">No activity yet.</p>'; return; }
+        const txs = []; snap.forEach(d => txs.push(d.data()));
+        txs.sort((a, b) => { const ta = a.createdAt?.toMillis?.() || 0; const tb = b.createdAt?.toMillis?.() || 0; return tb - ta; });
+        list.innerHTML = '';
+        txs.forEach(t => {
+          const positive = ['earn','receive_gift','buy_coins','welcome_bonus'].includes(t.type);
+          const usd = t.unit==='usd';
+          list.appendChild(el(`<div class="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/[.02] p-3"><div class="h-9 w-9 rounded-full flex items-center justify-center ${positive?'bg-green-500/15 text-green-400':'bg-neon/15 text-neon'}"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${positive?'<path d="M12 5v14M5 12l7 7 7-7"/>':'<path d="M12 19V5M19 12l-7-7-7 7"/>'}</svg></div><div class="flex-1 min-w-0"><p class="text-sm font-medium truncate">${t.detail||t.type}</p><p class="text-[11px] text-white/50 capitalize">${t.type.replace(/_/g,' ')} · ${timeAgo(t.createdAt)} ago</p></div><div class="text-sm font-semibold ${positive?'text-green-400':'text-neon'}">${positive?'+':'-'}${usd?fmtMoney(t.amount):`${t.amount} ${t.unit}`}</div></div>`));
+        });
+      } catch(e) { $('#txList').innerHTML = `<p class="text-sm text-white/50 text-center py-6">${e.message}</p>`; }
+    }
+
+    /* ============ PROFILE ============ */
+    async function renderProfile(root) {
+      if (!state.profile) { root.innerHTML = signedOutMsg('Profile'); return; }
+      const p = state.profile;
+      const isAdmin = p.role==='admin1'||p.role==='admin2';
+      const roleLabel = p.role==='admin1'?'Super Admin':p.role==='admin2'?'Female Co-Admin':p.gender==='female'?'Female Creator':p.gender==='male'?'Male Creator':'Creator';
+      root.innerHTML = `
+        <div class="h-[100dvh] overflow-y-auto hf-scroll pb-24">
+          <div class="sticky top-0 z-20 bg-gradient-to-b from-black/90 to-transparent pt-[env(safe-area-inset-top)]"><div class="px-4 pt-4 pb-3 flex items-center justify-between"><h1 class="text-lg font-semibold">Profile</h1><button id="pSettings" class="h-8 w-8 rounded-full bg-white/5 flex items-center justify-center"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
+          <div class="px-4 mt-2">
+            <div class="flex items-center gap-4"><div class="h-20 w-20 rounded-full overflow-hidden border-2 border-gold glow-gold shrink-0">${p.avatarUrl?`<img src="${p.avatarUrl}" class="w-full h-full object-cover" alt=""/>`:''}</div><div class="flex-1 min-w-0"><div class="flex items-center gap-2"><h2 class="text-xl font-bold truncate">${p.displayName}</h2>${p.ageVerified?'<svg class="h-4 w-4 text-neon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>':''}</div><p class="text-sm text-white/50">@${p.username}</p><div class="mt-1 flex items-center gap-1.5"><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isAdmin?'bg-gold/15 text-gold border border-gold/30':'bg-neon/15 text-neon border border-neon/30'}">${isAdmin?'<svg class="inline h-2.5 w-2.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/>':''}${roleLabel}</span></div></div></div>
+            <div class="mt-4 grid grid-cols-3 gap-2"><div class="rounded-xl border border-white/10 bg-white/[.02] py-2.5 text-center"><p class="text-sm font-bold">${fmtCount(p.followers||0)}</p><p class="text-[10px] text-white/50">Followers</p></div><div class="rounded-xl border border-white/10 bg-white/[.02] py-2.5 text-center"><p class="text-sm font-bold flex items-center justify-center gap-1"><svg class="h-3 w-3 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>${p.coins||0}</p><p class="text-[10px] text-white/50">Coins</p></div><div class="rounded-xl border border-white/10 bg-white/[.02] py-2.5 text-center"><p class="text-sm font-bold flex items-center justify-center gap-1"><svg class="h-3 w-3 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/></svg>${fmtMoney(p.balance)}</p><p class="text-[10px] text-white/50">Balance</p></div></div>
+            <div class="mt-4 flex gap-2"><button id="pUpload" class="flex-1 rounded-xl gradient-neon py-2.5 text-sm font-semibold flex items-center justify-center gap-1.5"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Upload</button><button id="pBuy" class="flex-1 rounded-xl border border-gold/40 bg-gold/10 py-2.5 text-sm font-semibold text-gold flex items-center justify-center gap-1.5"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>Buy Coins</button></div>
+            ${isAdmin?'<button id="pAdmin" class="mt-2 w-full rounded-xl border border-gold/40 bg-gradient-to-r from-amber-500/15 to-yellow-600/15 py-2.5 text-sm font-semibold text-gold flex items-center justify-center gap-1.5"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/></svg>Open Admin Console</button>':''}
+          </div>
+          <div class="px-4 mt-5"><div class="rounded-2xl border border-neon/30 bg-neon/[.05] p-3.5 flex items-center gap-3"><div class="h-10 w-10 rounded-full bg-neon/20 flex items-center justify-center"><svg class="h-5 w-5 text-neon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="flex-1"><p class="text-sm font-semibold">Identity Verified</p><p class="text-xs text-white/50">Live selfie on file · 18+ confirmed</p></div></div></div>
+          <div class="px-4 mt-5"><h2 class="text-sm font-semibold text-white/50 mb-3">My Videos</h2><div id="myVids" class="grid grid-cols-3 gap-2"><div class="text-center text-white/50 py-6 text-sm col-span-3">Loading…</div></div></div>
+          <div class="px-4 mt-6"><button id="pLogout" class="w-full rounded-xl border border-white/10 bg-white/[.02] py-3 text-sm font-medium text-red-400 flex items-center justify-center gap-2 hover:bg-red-500/10"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign Out</button><p class="mt-3 text-center text-[11px] text-white/40">HairFlow Premium · 18+ platform</p></div>
+        </div>`;
+      $('#pUpload').addEventListener('click', () => { state.view='upload'; renderView(); });
+      $('#pBuy').addEventListener('click', openCoinModal);
+      $('#pAdmin')?.addEventListener('click', () => { state.view='admin'; renderView(); });
+      $('#pSettings').addEventListener('click', () => toast('Settings coming soon'));
+      $('#pLogout').addEventListener('click', async () => { try { await signOut(auth); } catch{} });
+      // load my videos
+      try {
+        const vq = query(collection(db,'videos'), where('authorId','==', state.user.uid), limit(50));
+        const snap = await getDocs(vq);
+        const vids = []; snap.forEach(d => vids.push(d.data()));
+        vids.sort((a,b) => (b.createdAt?.toMillis?.()||0) - (a.createdAt?.toMillis?.()||0));
+        const grid = $('#myVids');
+        if (vids.length === 0) { grid.innerHTML = '<div class="col-span-3 text-center py-8"><svg class="h-8 w-8 text-white/40 mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><p class="text-sm text-white/50">No videos yet</p></div>'; return; }
+        grid.innerHTML = '';
+        vids.forEach(v => { grid.appendChild(el(`<div class="relative aspect-[9/16] rounded-lg overflow-hidden bg-white/5">${v.thumbnailUrl?`<img src="${v.thumbnailUrl}" class="w-full h-full object-cover"/>`:''}<div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div><div class="absolute bottom-1 left-1 right-1"><p class="text-[10px] font-medium truncate">${v.title}</p><div class="flex items-center gap-1.5 mt-0.5"><span class="flex items-center gap-0.5 text-[9px] text-white/80"><svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${fmtCount(v.views)}</span></div></div>${v.category==='premium'?'<span class="absolute top-1 right-1 text-[9px] text-gold font-bold bg-black/60 px-1 rounded">PRO</span>':''}</div>`)); });
+      } catch(e) { $('#myVids').innerHTML = `<div class="col-span-3 text-center text-white/50 py-6 text-sm">${e.message}</div>`; }
+    }
+
+    /* ============ ADMIN ============ */
+    async function renderAdmin(root) {
+      if (!state.profile || (state.profile.role!=='admin1' && state.profile.role!=='admin2')) { root.innerHTML = signedOutMsg('Admin'); return; }
+      const isAdmin1 = state.profile.role==='admin1';
+      root.innerHTML = `
+        <div class="h-[100dvh] overflow-y-auto hf-scroll pb-24">
+          <div class="sticky top-0 z-20 bg-gradient-to-b from-black/90 to-transparent pt-[env(safe-area-inset-top)]"><div class="px-4 pt-4 pb-3 flex items-center gap-2"><button id="aBack" class="h-8 w-8 rounded-full bg-white/5 flex items-center justify-center"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><svg class="h-5 w-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><h1 class="text-lg font-semibold flex-1">Admin Console</h1><span class="text-[11px] text-gold font-semibold">${isAdmin1?'Super Admin':'Female Co-Admin'}</span></div><div class="flex gap-1 px-4 pb-2 overflow-x-auto scrollbar-none"><button data-tab="overview" class="a-tab px-3 py-1.5 rounded-full text-xs font-medium">Overview</button><button data-tab="users" class="a-tab px-3 py-1.5 rounded-full text-xs font-medium">Users</button><button data-tab="videos" class="a-tab px-3 py-1.5 rounded-full text-xs font-medium">Videos</button><button data-tab="payouts" class="a-tab px-3 py-1.5 rounded-full text-xs font-medium">Payouts</button></div></div>
+          <div id="aBody" class="px-4 mt-2"></div>
+        </div>`;
+      $('#aBack').addEventListener('click', () => { state.view='profile'; renderView(); });
+      let atab='overview';
+      const setTab = () => $$('.a-tab').forEach(b => { b.className=`a-tab px-3 py-1.5 rounded-full text-xs font-medium ${b.dataset.tab===atab?'gradient-gold text-black':'bg-white/5 text-white/50'}`; });
+      setTab();
+      $$('.a-tab').forEach(b => b.addEventListener('click', () => { atab=b.dataset.tab; setTab(); loadTab(); }));
+      async function loadTab() {
+        const body = $('#aBody');
+        if (atab==='overview') {
+          body.innerHTML = '<div class="text-center text-white/50 py-10 text-sm">Loading…</div>';
+          try {
+            const us = await getDocs(collection(db,'users'));
+            const vs = await getDocs(collection(db,'videos'));
+            const users=[]; us.forEach(d=>users.push(d.data()));
+            const videos=[]; vs.forEach(d=>videos.push(d.data()));
+            const totalBalance=users.reduce((s,u)=>s+(u.balance||0),0);
+            const totalViews=videos.reduce((s,v)=>s+(v.views||0),0);
+            const female=users.filter(u=>u.gender==='female'&&u.role==='user').length;
+            body.innerHTML = `<div class="grid grid-cols-2 gap-3">${adminStat('Total Users',fmtCount(users.length),'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>')}${adminStat('Total Videos',fmtCount(videos.length),'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>')}${adminStat('Total Views',fmtCount(totalViews),'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>')}${adminStat('Female Creators',String(female),'<path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/>')}${adminStat('Creator Balances',fmtMoney(totalBalance),'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>')}${adminStat('Verified Users',String(users.filter(u=>u.ageVerified).length),'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>')}</div><div class="rounded-2xl border border-gold/30 bg-gold/[.04] p-4 mt-4"><div class="flex items-center gap-2 mb-2"><svg class="h-4 w-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/></svg><span class="text-sm font-semibold text-gold">Role Guide</span></div><ul class="text-xs text-white/50 space-y-1.5"><li><b class="text-gold">Admin 1 (Super Admin):</b> Full control — manage users, promote/demote roles, remove content, end live streams.</li><li><b class="text-gold">Admin 2 (Female Co-Admin):</b> Moderate content & monitor streams. Cannot change user roles.</li></ul></div>`;
+          } catch(e) { body.innerHTML=`<p class="text-sm text-white/50">${e.message}</p>`; }
+        } else if (atab==='users') {
+          body.innerHTML='<div class="text-center text-white/50 py-10 text-sm">Loading…</div>';
+          try {
+            const us = await getDocs(collection(db,'users'));
+            body.innerHTML = '';
+            us.forEach(d => { const u=d.data(); body.appendChild(el(`<div class="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/[.02] p-3 mb-2"><div class="h-10 w-10 rounded-full overflow-hidden bg-white/10 shrink-0">${u.avatarUrl?`<img src="${u.avatarUrl}" class="w-full h-full object-cover"/>`:''}</div><div class="flex-1 min-w-0"><div class="flex items-center gap-1.5"><p class="text-sm font-semibold truncate">${u.displayName}</p>${u.ageVerified?'<svg class="h-3 w-3 text-neon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>':''}</div><p class="text-[11px] text-white/50 truncate">@${u.username} · ${u.gender} · ${u.coins||0} coins · ${fmtMoney(u.balance||0)}</p></div>${isAdmin1?`<select data-uid="${d.id}" class="a-role rounded-lg bg-white/5 border border-white/10 text-xs px-2 py-1.5 outline-none"><option value="user" ${u.role==='user'?'selected':''}>User</option><option value="admin1" ${u.role==='admin1'?'selected':''}>Super Admin</option><option value="admin2" ${u.role==='admin2'?'selected':''}>Co-Admin</option></select>`:`<span class="text-[11px] text-white/50 capitalize">${u.role||'user'}</span>`}</div>`)); });
+            $$('.a-role').forEach(s => s.addEventListener('change', async (e) => { try { await updateDoc(doc(db,'users', e.target.dataset.uid), { role: e.target.value }); toast('Role updated',{kind:'success'}); } catch(err){ toast(err.message,{kind:'error'}); } }));
+          } catch(e) { body.innerHTML=`<p class="text-sm text-white/50">${e.message}</p>`; }
+        } else if (atab==='videos') {
+          body.innerHTML='<div class="text-center text-white/50 py-10 text-sm">Loading…</div>';
+          try {
+            const vs = await getDocs(query(collection(db,'videos'), limit(100));
+            const allVids = []; vs.forEach(d => allVids.push(d.data()));
+            allVids.sort((a,b) => (b.createdAt?.toMillis?.()||0) - (a.createdAt?.toMillis?.()||0));
+            body.innerHTML='';
+            if (allVids.length === 0) { body.innerHTML='<p class="text-center text-sm text-white/50 py-8">No videos to moderate.</p>'; return; }
+            allVids.forEach((v, i) => { body.appendChild(el(`<div class="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/[.02] p-3 mb-2"><div class="h-14 w-10 rounded-md overflow-hidden bg-white/10 shrink-0">${v.thumbnailUrl?`<img src="${v.thumbnailUrl}" class="w-full h-full object-cover"/>`:''}</div><div class="flex-1 min-w-0"><p class="text-sm font-semibold truncate">${v.title}</p><p class="text-[11px] text-white/50 truncate">@${v.authorName||''} · ${v.category} · ${fmtCount(v.views)} views · ${fmtCount(v.likesCount)} likes</p></div><button data-idx="${i}" class="a-del h-8 w-8 rounded-lg bg-red-500/15 text-red-400 flex items-center justify-center hover:bg-red-500/25"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div>`)); });
+            $$('.a-del').forEach(b => b.addEventListener('click', async (e) => { try { await deleteDoc(doc(db,'videos', allVids[Number(e.currentTarget.dataset.idx)].id || e.currentTarget.dataset.id)); toast('Video removed',{kind:'success'}); loadTab(); } catch(err){ toast(err.message,{kind:'error'}); } }));
+          } catch(e) { body.innerHTML=`<p class="text-sm text-white/50">${e.message}</p>`; }
+        } else if (atab==='payouts') {
+          body.innerHTML='<div class="text-center text-white/50 py-10 text-sm">Loading payouts…</div>';
+          try {
+            var ps = await getDocs(query(collection(db,'payouts'), orderBy('requestedAt','desc'), limit(100)));
+            var payouts=[]; ps.forEach(d => payouts.push({id:d.id, ...d.data()}));
+            body.innerHTML='';
+            if (payouts.length===0) { body.innerHTML='<p class="text-center text-sm text-white/50 py-8">No payout requests yet.</p>'; return; }
+            var statusColors = {pending:'text-yellow-400 bg-yellow-500/10 border-yellow-500/30', approved:'text-green-400 bg-green-500/10 border-green-500/30', rejected:'text-red-400 bg-red-500/10 border-red-500/30', paid:'text-blue-400 bg-blue-500/10 border-blue-500/30'};
+            payouts.forEach(function(p) {
+              var sc = statusColors[p.status] || statusColors.pending;
+              body.appendChild(el('<div class="rounded-2xl border border-white/8 bg-white/[.02] p-3 mb-2">' +
+                '<div class="flex items-center justify-between mb-2">' +
+                  '<div class="flex items-center gap-2 min-w-0">' +
+                    (p.avatarUrl ? '<div class="h-8 w-8 rounded-full overflow-hidden bg-white/10 shrink-0"><img src="'+p.avatarUrl+'" class="w-full h-full object-cover"/></div>' : '<div class="h-8 w-8 rounded-full bg-white/10 shrink-0"></div>') +
+                    '<div class="min-w-0"><p class="text-sm font-semibold truncate">'+(p.displayName||p.username||'User')+'</p><p class="text-[11px] text-white/50 truncate">'+(p.userEmail||'')+'</p></div>' +
+                  '</div>' +
+                  '<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full border '+sc+'">'+(p.status||'pending')+'</span>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 gap-2 text-xs text-white/60 mb-2">' +
+                  '<div>Amount: <b class="text-white">'+fmtMoney(p.amount)+'</b></div>' +
+                  '<div>PayPal: <b class="text-white">'+(p.paypalEmail||'N/A')+'</b></div>' +
+                  '<div>Requested: <b class="text-white">'+(p.requestedAt ? timeAgo(p.requestedAt) : 'N/A')+'</b></div>' +
+                  (p.processedAt ? '<div>Processed: <b class="text-white">'+timeAgo(p.processedAt)+'</b></div>' : '') +
+                '</div>' +
+                (isAdmin1 && p.status==='pending' ?
+                  '<div class="flex gap-2">' +
+                    '<button data-pid="'+p.id+'" data-action="approve" class="a-payout flex-1 rounded-xl bg-green-500/15 text-green-400 py-2 text-xs font-medium hover:bg-green-500/25">Approve</button>' +
+                    '<button data-pid="'+p.id+'" data-action="reject" class="a-payout flex-1 rounded-xl bg-red-500/15 text-red-400 py-2 text-xs font-medium hover:bg-red-500/25">Reject</button>' +
+                  '</div>' :
+                  (p.note ? '<p class="text-[11px] text-white/40">Note: '+(p.note||'')+'</p>' : '')
+                ) +
+              '</div>'));
+            });
+            $$('.a-payout').forEach(function(btn) {
+              btn.addEventListener('click', async function(e) {
+                var pid = e.currentTarget.dataset.pid;
+                var action = e.currentTarget.dataset.action;
+                var newStatus = action==='approve' ? 'approved' : 'rejected';
+                try {
+                  await updateDoc(doc(db,'payouts',pid), { status: newStatus, processedAt: serverTimestamp(), processedBy: state.user.uid });
+                  toast('Payout '+newStatus,{kind:'success'});
+                  loadTab();
+                } catch(err){ toast(err.message,{kind:'error'}); }
+              });
+            });
+          } catch(e) { body.innerHTML='<p class="text-sm text-white/50">'+e.message+'</p>'; }
+        }
+      }
+      function adminStat(label,value,icon) { return `<div class="rounded-2xl border border-white/10 bg-white/[.02] p-3.5"><div class="text-gold mb-1.5"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icon}</svg></div><p class="text-xl font-bold">${value}</p><p class="text-[11px] text-white/50">${label}</p></div>`; }
+      loadTab();
+    }
+
+    function signedOutMsg(feature) {
+      return `<div class="h-[100dvh] flex flex-col items-center justify-center gap-3 px-8 text-center"><svg class="h-10 w-10 text-neon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg><p class="font-semibold">Sign in to access ${feature}</p></div>`;
+    }
+
+    /* ============ Connection guard ============ */
+    // Detects if Firestore or Cloudinary APIs are unreachable and surfaces
+    // a clear, actionable error instead of hanging.
+    function withTimeout(promise, ms, label) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(
+          `${label} timed out. Check that Firestore is enabled in your Firebase project and Cloudinary upload presets are configured correctly.`
+        )), ms)),
+      ]);
+    }
+
+    // initial state: show auth while waiting for onAuthStateChanged
+    showAuth('login');
+
+      } catch(e) {
+        console.error('App init error:', e);
+        hideBoot();
+        var appEl = document.getElementById('app');
+        if(appEl){appEl.classList.remove('hidden-x');appEl.innerHTML='<div style="padding:60px 20px;text-align:center"><p style="font-size:18px;font-weight:700;color:#ff4d85">Connection Error</p><p style="color:rgba(255,255,255,0.5);font-size:13px;margin-top:8px">Failed to load: '+e.message+'</p><p style="color:rgba(255,255,255,0.3);font-size:11px;margin-top:12px">Please refresh the page.</p></div>';}
+      }
+    })();
+  </script>
+</body>
+</html>
