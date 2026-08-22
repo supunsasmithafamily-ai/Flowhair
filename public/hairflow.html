@@ -362,6 +362,12 @@
     // >>> LOGIN BACKGROUND IMAGE <<<
     // මෙතන URL එක වෙනස් කරලා ඕනෑම දෙයක් දාන්න පුළුවන්. Empty string = default (no image).
     const LOGIN_BG_URL = ''; // e.g. 'https://i.ibb.co/KprcHywX/b4b250ec-123a-4b2e-a26c-2caf8f0d3dbf.jpg' or '/assets/login-bg.jpg'
+
+    // >>> PAYPAL CONFIGURATION <<<
+    // Set PAYPAL_MODE to 'production' when going live with a real PayPal Business client ID.
+    const PAYPAL_CLIENT_ID = 'AfnRzfx1HL1sXR05GMPKV5TnGA2yGiCjYwzRIwaP0CVXBOYooNxvW-jqZ_YcFHWFLMq0GN1QGd6Bg5eO';
+    const PAYPAL_MODE = 'sandbox'; // 'sandbox' or 'production'
+
     const CATEGORIES = [
       { key: 'solo', short: 'Solo', label: 'Solo Hair Smelling', tagline: 'Solo creators — ASMR hair showcase', locked: false },
       { key: 'duo', short: 'Duo', label: 'Duo & Solo Smelling', tagline: 'Solo or paired collaborations', locked: false },
@@ -412,8 +418,18 @@
       const c = state.profile?.coins ?? 0;
       const b = state.profile?.balance ?? 0;
       const chip = $('#coinChipVal'); if (chip) chip.textContent = c;
-      const wCoins = $('#walletCoins'); if (wCoins) wCoins.textContent = `${c} coins`;
+      const wCoins = $('#walletCoins'); if (wCoins) wCoins.textContent = c + ' coins';
       const wBal = $('#walletBal'); if (wBal) wBal.textContent = fmtMoney(b);
+      const wStat = $('#profileCoins'); if (wStat) wStat.textContent = c;
+    }
+
+    /** Re-read profile from Firestore and refresh all coin/balance UI */
+    async function refreshProfile() {
+      if (!state.user) return;
+      try {
+        const pdoc = await getDoc(doc(db, 'users', state.user.uid));
+        if (pdoc.exists()) { state.profile = pdoc.data(); syncCoinsUI(); }
+      } catch(e) { console.error('refreshProfile error:', e); }
     }
 
     /** Subscribe to live profile changes so coins/balance stay in sync */
@@ -1005,7 +1021,9 @@
       } catch(e) { toast(e.message,{kind:'error'}); }
     }
 
-    /* ============ COIN MODAL ============ */
+    /* ============ COIN MODAL (PayPal Web SDK v6) ============ */
+    let __ppSession = null;
+
     function openCoinModal() {
       const m = el(`<div class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center" id="coinModal">
         <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="coinBackdrop"></div>
@@ -1022,78 +1040,156 @@
       $('#coinBackdrop').addEventListener('click', closeCoinModal);
       $('#coinClose').addEventListener('click', closeCoinModal);
       const packs = $('#coinPacks');
-      packs.innerHTML = COIN_PACKS.map(p => `
-        <button data-pack="${p.id}" class="pack-btn w-full flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.03] hover:border-gold/50 p-3.5 transition text-left">
-          <div class="h-11 w-11 rounded-full gradient-gold flex items-center justify-center shrink-0"><svg class="h-5 w-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9h4.5a2 2 0 0 1 0 4H9"/></svg></div>
-          <div class="flex-1 min-w-0"><div class="flex items-center gap-2"><span class="font-semibold">${p.coins.toLocaleString()} coins</span>${p.bonus?`<span class="text-[10px] font-bold uppercase tracking-wide text-gold bg-gold/10 border border-gold/30 rounded-full px-1.5 py-0.5">+${p.bonus} bonus</span>`:''}</div><div class="text-xs text-white/50">$${p.usd.toFixed(2)} via PayPal</div></div>
-          <span class="pack-label text-sm font-semibold text-gold">Buy</span>
-        </button>`).join('');
-      $$('.pack-btn', packs).forEach(b => b.addEventListener('click', () => buyCoins(b.dataset.pack, b)));
+      packs.innerHTML = COIN_PACKS.map(function(p) {
+        return '<button data-pack="' + p.id + '" class="pack-btn w-full flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.03] hover:border-gold/50 p-3.5 transition text-left">' +
+          '<div class="h-11 w-11 rounded-full gradient-gold flex items-center justify-center shrink-0"><svg class="h-5 w-5 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9h4.5a2 2 0 0 1 0 4H9"/></svg></div>' +
+          '<div class="flex-1 min-w-0"><div class="flex items-center gap-2"><span class="font-semibold">' + p.coins.toLocaleString() + ' coins</span>' + (p.bonus ? '<span class="text-[10px] font-bold uppercase tracking-wide text-gold bg-gold/10 border border-gold/30 rounded-full px-1.5 py-0.5">+' + p.bonus + ' bonus</span>' : '') + '</div><div class="text-xs text-white/50">$' + p.usd.toFixed(2) + ' via PayPal</div></div>' +
+          '<span class="pack-label text-sm font-semibold text-gold">Buy</span></button>';
+      }).join('');
+      $$('.pack-btn', packs).forEach(function(b) { b.addEventListener('click', function() { buyCoins(b.dataset.pack, b); }); });
     }
-    function closeCoinModal() { const m = $('#coinModal'); if (m) m.remove(); window.__paypalScriptLoaded = false; }
+
+    function closeCoinModal() {
+      var m = $('#coinModal');
+      if (m) m.remove();
+      __ppSession = null;
+    }
+
+    /** Load PayPal Web SDK v6 script */
+    function loadPayPalSDK() {
+      return new Promise(function(resolve, reject) {
+        if (document.getElementById('paypal-sdk-v6')) { resolve(); return; }
+        var s = document.createElement('script');
+        s.id = 'paypal-sdk-v6';
+        s.src = PAYPAL_MODE === 'production'
+          ? 'https://www.paypal.com/web-sdk/v6/core'
+          : 'https://www.sandbox.paypal.com/web-sdk/v6/core';
+        s.onload = resolve;
+        s.onerror = function() { reject(new Error('PayPal SDK failed to load. Check your internet connection.')); };
+        document.head.appendChild(s);
+      });
+    }
+
     async function buyCoins(packId, btn) {
-      const p = COIN_PACKS.find(x => x.id === packId);
+      var p = COIN_PACKS.find(function(x) { return x.id === packId; });
       if (!p) return;
-      const total = p.coins + p.bonus;
+      var total = p.coins + p.bonus;
       btn.querySelector('.pack-label').innerHTML = '<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+
       try {
-        // Load PayPal JS SDK if not already loaded
-        if (!window.__paypalScriptLoaded) {
-          await new Promise((resolve, reject) => {
-            if (document.getElementById('paypal-sdk')) { resolve(); return; }
-            const s = document.createElement('script');
-            s.id = 'paypal-sdk';
-            s.src = 'https://www.paypal.com/sdk/js?client-id=AfnRzfx1HL1sXR05GMPKV5TnGA2yGiCjYwzRIwaP0CVXBOYooNxvW-jqZ_YcFHWFLMq0GN1QGd6Bg5eO&currency=USD&intent=capture';
-            s.onload = resolve;
-            s.onerror = () => reject(new Error('PayPal SDK failed to load'));
-            document.head.appendChild(s);
-          });
-          window.__paypalScriptLoaded = true;
-        }
-        // Close the pack list, show PayPal button area
-        const packsEl = $('#coinPacks');
-        const origHTML = packsEl.innerHTML;
-        packsEl.innerHTML = `
-          <div class="text-center py-4">
-            <p class="text-sm font-semibold mb-1">${p.coins.toLocaleString()} coins${p.bonus ? ' <span class="text-gold">+' + p.bonus + ' bonus</span>' : ''}</p>
-            <p class="text-xs text-white/50">Total: $${p.usd.toFixed(2)}</p>
-          </div>
-          <div id="paypalButtonContainer" class="min-h-[50px] flex items-center justify-center"></div>
-          <button id="paypalBack" class="w-full mt-2 rounded-xl border border-white/10 py-2 text-sm text-white/60 hover:text-white">\u2190 Back to packages</button>
-        `;
-        $('#paypalBack').addEventListener('click', () => { packsEl.innerHTML = origHTML; rebindPackButtons(); });
-        // Render PayPal button
-        paypal.Buttons({
-          style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', height: 42 },
-          createOrder: async (data, actions) => {
-            return actions.order.create({
-              purchase_units: [{
-                description: `HairFlow ${p.coins} Coins${p.bonus ? ' +' + p.bonus + ' bonus' : ''}`,
-                amount: { currency_code: 'USD', value: p.usd.toFixed(2) },
-              }],
-            });
-          },
-          onApprove: async (data, actions) => {
-            const details = await actions.order.capture();
-            if (details.status === 'COMPLETED') {
-              await updateDoc(doc(db,'users', state.user.uid), { coins: increment(total) });
-              await addDoc(collection(db,'transactions'), { userId: state.user.uid, type:'buy_coins', amount: total, unit:'coin', paypalOrderId: data.orderID, detail:`PayPal $${p.usd} - ${p.coins} coins${p.bonus?` +${p.bonus} bonus`:''}`, createdAt: serverTimestamp() });
-              state.profile.coins = (state.profile.coins||0) + total;
-              syncCoinsUI();
-              const ppBtn = $('#paypalButtonContainer');
-              ppBtn.innerHTML = '<div class="text-center py-3"><svg class="h-10 w-10 text-green-400 mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg><p class="text-sm font-semibold text-green-400">Payment Successful!</p><p class="text-xs text-white/50">+' + total + ' coins added</p></div>';
-              toast('Coins added via PayPal', {desc:`+${total} coins`, kind:'success'});
-              setTimeout(closeCoinModal, 2000);
-            } else {
-              toast('Payment not completed', {kind:'error'});
+        /* --- Step 1: Load PayPal Web SDK v6 --- */
+        await loadPayPalSDK();
+
+        /* --- Step 2: Create PayPal instance (v6 createInstance) --- */
+        var pp = window.paypal.createInstance({
+          clientId: PAYPAL_CLIENT_ID,
+          currency: 'USD'
+        });
+
+        /* --- Step 3: Replace pack list with payment area --- */
+        var packsEl = $('#coinPacks');
+        var origHTML = packsEl.innerHTML;
+        packsEl.innerHTML =
+          '<div class="text-center py-4">' +
+            '<p class="text-sm font-semibold mb-1">' + p.coins.toLocaleString() + ' coins' + (p.bonus ? ' <span class="text-gold">+' + p.bonus + ' bonus</span>' : '') + '</p>' +
+            '<p class="text-xs text-white/50">Total: $' + p.usd.toFixed(2) + '</p>' +
+          '</div>' +
+          '<div id="paypalButtonContainer" class="min-h-[50px] flex items-center justify-center"></div>' +
+          '<div id="paypalStatus" class="text-center text-xs text-white/40 mt-2"></div>' +
+          '<button id="paypalBack" class="w-full mt-2 rounded-xl border border-white/10 py-2 text-sm text-white/60 hover:text-white">\u2190 Back to packages</button>';
+        $('#paypalBack').addEventListener('click', function() { packsEl.innerHTML = origHTML; $$('.pack-btn').forEach(function(b) { b.addEventListener('click', function() { buyCoins(b.dataset.pack, b); }); }); });
+
+        /* --- Step 4: Create payment session (v6 API) --- */
+        var statusEl = $('#paypalStatus');
+        if (statusEl) statusEl.textContent = 'Creating payment session\u2026';
+
+        __ppSession = await pp.createPaymentSession({
+          fundingSource: 'paypal',
+          intent: 'capture',
+          purchaseUnits: [{
+            description: 'HairFlow ' + p.coins + ' Coins' + (p.bonus ? ' +' + p.bonus + ' bonus' : ''),
+            amount: {
+              currencyCode: 'USD',
+              value: p.usd.toFixed(2),
+              breakdown: {
+                itemTotal: {
+                  currencyCode: 'USD',
+                  value: p.usd.toFixed(2)
+                }
+              }
             }
-          },
-          onError: (err) => { toast('PayPal error: ' + (err.message||'Unknown'), {kind:'error'}); },
-          onCancel: () => { toast('Payment cancelled', {kind:'error'}); },
-        }).render('#paypalButtonContainer');
-      } catch(e) { toast(e.message,{kind:'error'}); btn.querySelector('.pack-label').textContent='Buy'; }
+          }]
+        });
+
+        /* --- Step 5: Render PayPal payment buttons --- */
+        if (statusEl) statusEl.textContent = '';
+        await __ppSession.render('#paypalButtonContainer');
+
+        /* --- Step 6: Handle payment events --- */
+        __ppSession.on('approved', onPaymentApproved);
+        __ppSession.on('complete', onPaymentComplete);
+        __ppSession.on('error', function(err) {
+          toast('PayPal error: ' + (err.message || 'Unknown error'), {kind: 'error'});
+        });
+        __ppSession.on('cancel', function() {
+          toast('Payment cancelled', {kind: 'error'});
+        });
+
+        /* --- Payment success handler --- */
+        async function onPaymentApproved() {
+          try {
+            if (statusEl) statusEl.textContent = 'Capturing payment\u2026';
+            var result = await __ppSession.capture();
+            await processCoinCredit(result);
+          } catch(err) {
+            toast('Capture failed: ' + err.message, {kind: 'error'});
+            if (statusEl) statusEl.textContent = 'Capture failed. Try again.';
+          }
+        }
+
+        async function onPaymentComplete(data) {
+          /* Some v6 flows auto-capture and fire 'complete' instead of 'approved' */
+          if (data && (data.status === 'COMPLETED' || data.intent === 'CAPTURE')) {
+            await processCoinCredit(data);
+          }
+        }
+
+        async function processCoinCredit(result) {
+          var orderId = result.id || result.orderID || '';
+          /* Credit coins in Firestore */
+          await updateDoc(doc(db, 'users', state.user.uid), { coins: increment(total) });
+          /* Record transaction */
+          await addDoc(collection(db, 'transactions'), {
+            userId: state.user.uid,
+            type: 'buy_coins',
+            amount: total,
+            unit: 'coin',
+            paypalOrderId: orderId,
+            detail: 'PayPal $' + p.usd + ' - ' + p.coins + ' coins' + (p.bonus ? ' +' + p.bonus + ' bonus' : ''),
+            createdAt: serverTimestamp()
+          });
+          /* Immediately update local state for instant UI feedback */
+          state.profile.coins = (state.profile.coins || 0) + total;
+          syncCoinsUI();
+          /* Re-read from server after 1.5s to guarantee sync */
+          setTimeout(refreshProfile, 1500);
+          /* Show success UI */
+          var ppBtn = $('#paypalButtonContainer');
+          if (ppBtn) {
+            ppBtn.innerHTML = '<div class="text-center py-3"><svg class="h-10 w-10 text-green-400 mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg><p class="text-sm font-semibold text-green-400">Payment Successful!</p><p class="text-xs text-white/50">+' + total + ' coins added</p></div>';
+          }
+          if (statusEl) statusEl.textContent = '';
+          toast('Coins added via PayPal', {desc: '+' + total + ' coins', kind: 'success'});
+          setTimeout(closeCoinModal, 2500);
+        }
+
+      } catch(e) {
+        console.error('buyCoins error:', e);
+        toast(e.message, {kind: 'error'});
+        var lbl = btn.querySelector('.pack-label');
+        if (lbl) lbl.textContent = 'Buy';
+      }
     }
-    function rebindPackButtons() { $$('.pack-btn').forEach(b => b.addEventListener('click', () => buyCoins(b.dataset.pack, b))); }
 
     /* ============ LIVE ============ */
     function renderLive(root) {
