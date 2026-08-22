@@ -1628,7 +1628,7 @@
         } else if (atab==='videos') {
           body.innerHTML='<div class="text-center text-white/50 py-10 text-sm">Loading…</div>';
           try {
-            const vs = await getDocs(query(collection(db,'videos'), limit(100));
+            const vs = await getDocs(query(collection(db,'videos'), limit(100)));
             const allVids = []; vs.forEach(d => allVids.push(d.data()));
             allVids.sort((a,b) => (b.createdAt?.toMillis?.()||0) - (a.createdAt?.toMillis?.()||0));
             body.innerHTML='';
