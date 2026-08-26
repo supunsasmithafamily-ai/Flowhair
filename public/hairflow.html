@@ -271,14 +271,18 @@
         }
 
         // Enable Firestore offline persistence so reads work even when temporarily offline
+        var _persistenceReady = false;
         try {
-          db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
+          await db.enablePersistence({ synchronizeTabs: true }).then(function() {
+            _persistenceReady = true;
+          }).catch(function(err) {
             // Multiple tabs or already enabled — both are fine
             if (err.code !== 'failed-precondition' && err.code !== 'unimplemented') {
               console.warn('Persistence error:', err.message);
             }
+            _persistenceReady = true; // still ready to operate
           });
-        } catch(pe) { /* ignore */ }
+        } catch(pe) { _persistenceReady = true; }
 
         /** Retry an async operation with exponential backoff */
         function withRetry(fn, maxRetries, baseDelay) {
@@ -311,11 +315,26 @@
           if (b) b.remove();
         }
         // Auto show/hide offline banner on network changes
+        // Use a debounce to avoid flickering: only show banner if offline for >3s
+        var _offlineTimer = null;
         onNetworkChange(function(online) {
-          if (online) { hideOfflineBanner(); toast('Back online', {kind:'success'}); refreshProfile(); }
-          else { showOfflineBanner(); }
+          if (online) {
+            clearTimeout(_offlineTimer);
+            _offlineTimer = null;
+            isOnline = true;
+            hideOfflineBanner();
+            refreshProfile();
+          } else {
+            // Don't immediately set isOnline=false — wait 3 seconds to confirm
+            clearTimeout(_offlineTimer);
+            _offlineTimer = setTimeout(function() {
+              isOnline = false;
+              showOfflineBanner();
+            }, 3000);
+          }
         });
-        if (!isOnline) showOfflineBanner();
+        // Only show banner immediately if we start truly offline (not a transient blip)
+        if (!navigator.onLine) { isOnline = false; showOfflineBanner(); }
 
         /* ============ Shorthand helpers for compat API ============ */
         var $ = function(sel, root) { return (root||document).querySelector(sel); };
@@ -552,13 +571,17 @@
             };
             subscribeProfile();
             showShell();
-            // Show a one-time notification instead of blocking
-            toast('You appear to be offline. Profile data will sync when connection is restored.', {kind:'error', desc:'Check your internet connection'});
-            if (!isOnline) showOfflineBanner();
+            // Only show offline toast if truly offline (not just a Firestore glitch)
+            if (!navigator.onLine) {
+              toast('You appear to be offline. Profile data will sync when connection is restored.', {kind:'error', desc:'Check your internet connection'});
+              showOfflineBanner();
+            } else {
+              // Online but Firestore failed — will auto-sync via subscribeProfile onSnapshot
+              toast('Connecting to server...', {desc:'Please wait a moment'});
+            }
             // Auto-retry profile load when back online
             onNetworkChange(function once(online) {
               if (!online) return;
-              // Remove this one-time listener
               var idx = networkListeners.indexOf(once);
               if (idx > -1) networkListeners.splice(idx, 1);
               refreshProfile().then(function() {
@@ -866,14 +889,18 @@
         t.querySelector('.cat-indicator').classList.toggle('hidden-x', !active);
       });
     }
+    var _feedRetryTimer = null;
+    function _clearFeedRetry() { if (_feedRetryTimer) { clearTimeout(_feedRetryTimer); _feedRetryTimer = null; } }
     function loadFeed() {
       if (state.unsub.feed) { state.unsub.feed(); state.unsub.feed = null; }
-      const scroll = $('#feedScroll');
-      scroll.innerHTML = `<div class="h-full flex flex-col items-center justify-center gap-3"><svg class="h-7 w-7 animate-spin text-neon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><p class="text-sm text-white/50">Loading feed…</p></div>`;
+      _clearFeedRetry();
+      var scroll = $('#feedScroll');
+      if (!scroll) return;
+      scroll.innerHTML = '<div class="h-full flex flex-col items-center justify-center gap-3"><svg class="h-7 w-7 animate-spin text-neon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><p class="text-sm text-white/50">Loading feed…</p></div>';
       // Single-field filter only — no composite index needed.
-      // Client-side sort by createdAt desc for ordering.
-      const q = query(collection(db, 'videos'), where('category', '==', state.category), limit(50));
+      var q = query(collection(db, 'videos'), where('category', '==', state.category), limit(50));
       state.unsub.feed = onSnapshot(q, async (snap) => {
+        _clearFeedRetry();
         state.videos = [];
         const unlockIds = new Set();
         if (state.user) {
@@ -899,9 +926,15 @@
           state.videos.push(v);
         });
         renderFeedList();
-      }, (err) => {
+      }, function(err) {
         console.error('Feed error:', err);
-        scroll.innerHTML = `<div class="h-full flex flex-col items-center justify-center gap-2 text-center px-8"><p class="text-lg font-semibold">Feed unavailable</p><p class="text-sm text-white/50">${err.message}</p><p class="text-xs text-white/40 mt-2">Make sure Firestore is enabled and security rules allow access. New here? Upload the first video!</p></div>`;
+        var sc = $('#feedScroll');
+        if (sc) sc.innerHTML = '<div class="h-full flex flex-col items-center justify-center gap-2 text-center px-8"><p class="text-lg font-semibold">Feed unavailable</p><p class="text-sm text-white/50">Unable to load videos. Retrying...</p><p class="text-xs text-white/40 mt-2">Check your connection. The feed will reload automatically.</p></div>';
+        // Auto-retry feed after 5 seconds
+        _clearFeedRetry();
+        _feedRetryTimer = setTimeout(function() {
+          if (state.view === 'feed') loadFeed();
+        }, 5000);
       });
     }
     function renderFeedList() {
@@ -1321,36 +1354,55 @@
       if (state.unsub.streams) state.unsub.streams();
       const q = query(collection(db,'streams'), where('status','==','active'), limit(30));
       state.unsub.streams = onSnapshot(q, (snap) => {
-        const streams = []; snap.forEach(d => { const s=d.data(); s.id=d.id; streams.push(s); });
-        streams.sort((a, b) => (b.startedAt?.toMillis?.()||0) - (a.startedAt?.toMillis?.()||0));
-        $('#liveCount').textContent = `${streams.length} streaming`;
-        const grid = $('#streamsGrid');
+        var streamMap = {};
+        snap.forEach(function(d) { var s = d.data(); s.id = d.id; streamMap[s.hostId] = s; });
+        var streams = [];
+        for (var k in streamMap) { if (streamMap.hasOwnProperty(k)) streams.push(streamMap[k]); }
+        streams.sort(function(a, b) { return (b.startedAt && b.startedAt.toMillis ? b.startedAt.toMillis() : 0) - (a.startedAt && a.startedAt.toMillis ? a.startedAt.toMillis() : 0); });
+        var countEl = $('#liveCount'); if (countEl) countEl.textContent = streams.length + ' streaming';
+        var grid = $('#streamsGrid'); if (!grid) return;
         if (streams.length === 0) { grid.innerHTML = '<div class="col-span-2 text-center py-12 text-sm text-white/50">No one is live right now. Be the first!</div>'; return; }
-        grid.innerHTML = streams.map(s => streamCardHTML(s)).join('');
-        $$('.stream-card', grid).forEach(c => c.addEventListener('click', () => joinLive(c.dataset.id)));
-      }, (err) => { $('#streamsGrid').innerHTML = `<div class="col-span-2 text-center py-12 text-sm text-white/50">Live feed error: ${err.message}</div>`; });
+        grid.innerHTML = streams.map(function(s) { return streamCardHTML(s); }).join('');
+        var cards = $$('.stream-card', grid);
+        for (var ci = 0; ci < cards.length; ci++) {
+          (function(card) { card.addEventListener('click', function() { joinLive(card.dataset.id); }); })(cards[ci]);
+        }
+      }, function(err) {
+        var grid = $('#streamsGrid');
+        if (grid) grid.innerHTML = '<div class="col-span-2 text-center py-12 text-sm text-white/50">Could not load live streams. Please try again.</div>';
+      });
     }
     function streamCardHTML(s) {
       return `<button data-id="${s.id}" class="stream-card relative aspect-[3/4] rounded-2xl overflow-hidden border border-white/10 group">${s.hostAvatar?`<img src="${s.hostAvatar}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition" alt=""/>`:''}<div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div><div class="absolute top-2 left-2 flex items-center gap-1.5 rounded-full bg-neon px-2 py-0.5"><span class="h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span><span class="text-[10px] font-bold uppercase">Live</span></div><div class="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/50 backdrop-blur px-2 py-0.5"><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="text-[10px] font-semibold">${fmtCount(s.viewers||0)}</span></div><div class="absolute bottom-2 left-2 right-2 text-left"><p class="text-sm font-semibold truncate">${s.hostName||'Creator'}</p><p class="text-[11px] text-white/70 truncate">${s.title||'Live stream'}</p></div></button>`;
     }
 
     async function startLive() {
-      const title = $('#liveTitle').value.trim() || `${state.profile.displayName} is live`;
+      const title = $('#liveTitle').value.trim() || (state.profile.displayName + ' is live');
       const btn = $('#goLiveBtn');
-      btn.innerHTML = '<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> Starting…';
+      btn.disabled = true;
+      btn.innerHTML = '<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> Starting\u2026';
       try {
-        const ref = await addDoc(collection(db,'streams'), {
-          hostId: state.user.uid,
-          hostName: state.profile.displayName,
-          hostAvatar: state.profile.avatarUrl,
-          hostGender: state.profile.gender,
-          title, status:'active', viewers:0, startedAt: serverTimestamp(),
-          canEarn: state.profile.gender === 'female',
-        });
-        state.activeStream = { id: ref.id, title, hostName: state.profile.displayName, hostAvatar: state.profile.avatarUrl, hostGender: state.profile.gender, hostId: state.user.uid, canEarn: state.profile.gender==='female' };
+        const ref = await withTimeout(
+          addDoc(collection(db,'streams'), {
+            hostId: state.user.uid,
+            hostName: state.profile.displayName,
+            hostAvatar: state.profile.avatarUrl,
+            hostGender: state.profile.gender,
+            title: title, status:'active', viewers:0, startedAt: serverTimestamp(),
+            canEarn: state.profile.gender === 'female',
+          }),
+          10000,
+          'Starting live stream'
+        );
+        state.activeStream = { id: ref.id, title: title, hostName: state.profile.displayName, hostAvatar: state.profile.avatarUrl, hostGender: state.profile.gender, hostId: state.user.uid, canEarn: state.profile.gender==='female' };
         state.liveMode = 'host';
         renderLiveHost($('#viewRoot'));
-      } catch(e) { toast(e.message,{kind:'error'}); btn.innerHTML='<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49"/></svg>Start Full-Screen Live'; }
+      } catch(e) {
+        console.error('startLive error:', e);
+        toast('Could not start stream: ' + (e.message || 'Network error'), {kind:'error'});
+        btn.disabled = false;
+        btn.innerHTML = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49"/></svg>Start Full-Screen Live';
+      }
     }
 
     async function joinLive(streamId) {
