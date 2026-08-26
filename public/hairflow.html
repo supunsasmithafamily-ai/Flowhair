@@ -259,6 +259,64 @@
         var auth = firebase.auth();
         var db = firebase.firestore();
 
+        /* ============ Offline persistence & network detection ============ */
+        var isOnline = typeof navigator !== 'undefined' && navigator.onLine;
+        var networkListeners = [];
+        function onNetworkChange(cb) {
+          networkListeners.push(cb);
+        }
+        if (typeof window !== 'undefined') {
+          window.addEventListener('online', function() { isOnline = true; networkListeners.forEach(function(cb) { cb(true); }); });
+          window.addEventListener('offline', function() { isOnline = false; networkListeners.forEach(function(cb) { cb(false); }); });
+        }
+
+        // Enable Firestore offline persistence so reads work even when temporarily offline
+        try {
+          db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
+            // Multiple tabs or already enabled — both are fine
+            if (err.code !== 'failed-precondition' && err.code !== 'unimplemented') {
+              console.warn('Persistence error:', err.message);
+            }
+          });
+        } catch(pe) { /* ignore */ }
+
+        /** Retry an async operation with exponential backoff */
+        function withRetry(fn, maxRetries, baseDelay) {
+          maxRetries = maxRetries || 3;
+          baseDelay = baseDelay || 1000;
+          return new Promise(function(resolve, reject) {
+            var attempt = 0;
+            function tryAgain() {
+              attempt++;
+              fn().then(resolve).catch(function(err) {
+                if (attempt >= maxRetries) { reject(err); return; }
+                var isOfflineErr = err.message && (err.message.indexOf('offline') !== -1 || err.message.indexOf('UNAVAILABLE') !== -1 || err.message.indexOf('network') !== -1);
+                if (!isOfflineErr) { reject(err); return; }
+                var delay = baseDelay * Math.pow(2, attempt - 1) + Math.random() * 500;
+                setTimeout(tryAgain, delay);
+              });
+            }
+            tryAgain();
+          });
+        }
+
+        /** Show a subtle offline banner at the top of the app */
+        function showOfflineBanner() {
+          if ($('#offlineBanner')) return;
+          var banner = el('<div id="offlineBanner" class="fixed top-0 inset-x-0 z-[250] bg-amber-500/90 text-black text-center text-xs font-semibold py-1.5 px-4 flex items-center justify-center gap-2"><svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.56 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>No internet connection — some features may be limited</span></div>');
+          document.body.appendChild(banner);
+        }
+        function hideOfflineBanner() {
+          var b = $('#offlineBanner');
+          if (b) b.remove();
+        }
+        // Auto show/hide offline banner on network changes
+        onNetworkChange(function(online) {
+          if (online) { hideOfflineBanner(); toast('Back online', {kind:'success'}); refreshProfile(); }
+          else { showOfflineBanner(); }
+        });
+        if (!isOnline) showOfflineBanner();
+
         /* ============ Shorthand helpers for compat API ============ */
         var $ = function(sel, root) { return (root||document).querySelector(sel); };
         var $$ = function(sel, root) { return Array.from((root||document).querySelectorAll(sel)); };
@@ -426,8 +484,11 @@
     /** Re-read profile from Firestore and refresh all coin/balance UI */
     async function refreshProfile() {
       if (!state.user) return;
+      if (!isOnline) { console.log('refreshProfile skipped — offline'); return; }
       try {
-        const pdoc = await getDoc(doc(db, 'users', state.user.uid));
+        var pdoc = await withRetry(function() {
+          return getDoc(doc(db, 'users', state.user.uid));
+        }, 2, 1000);
         if (pdoc.exists()) { state.profile = pdoc.data(); syncCoinsUI(); }
       } catch(e) { console.error('refreshProfile error:', e); }
     }
@@ -453,15 +514,60 @@
       try {
         if (u) {
           state.user = u;
-          const pdoc = await getDoc(doc(db, 'users', u.uid));
-          if (pdoc.exists()) {
+
+          // Try fetching profile with retry logic for offline/flaky connections
+          var pdoc = null;
+          var profileError = null;
+          try {
+            pdoc = await withRetry(function() {
+              return getDoc(doc(db, 'users', u.uid));
+            }, 3, 1500);
+          } catch(retryErr) {
+            profileError = retryErr;
+            console.warn('Profile fetch failed after retries:', retryErr.message);
+          }
+
+          if (pdoc && pdoc.exists) {
             state.profile = pdoc.data();
             subscribeProfile();
             showShell();
-          } else {
+          } else if (pdoc && !pdoc.exists) {
             // Google sign-in first time → complete profile
             showAuth('register', true);
             toast('Complete your profile to continue');
+          } else {
+            // Firestore unreachable — show shell with offline state instead of blocking user
+            console.warn('Firestore offline, loading shell with cached data');
+            // Create minimal profile from auth data so shell doesn't crash
+            state.profile = {
+              displayName: u.displayName || u.email.split('@')[0],
+              email: u.email,
+              username: u.email.split('@')[0],
+              avatarUrl: u.photoURL || '',
+              coins: 0,
+              balance: 0,
+              role: u.email === ADMIN_EMAIL ? 'admin1' : 'user',
+              gender: 'female',
+              createdAt: null
+            };
+            subscribeProfile();
+            showShell();
+            // Show a one-time notification instead of blocking
+            toast('You appear to be offline. Profile data will sync when connection is restored.', {kind:'error', desc:'Check your internet connection'});
+            if (!isOnline) showOfflineBanner();
+            // Auto-retry profile load when back online
+            onNetworkChange(function once(online) {
+              if (!online) return;
+              // Remove this one-time listener
+              var idx = networkListeners.indexOf(once);
+              if (idx > -1) networkListeners.splice(idx, 1);
+              refreshProfile().then(function() {
+                if (state.profile && state.profile.createdAt) {
+                  toast('Profile synced', {kind:'success'});
+                  hideOfflineBanner();
+                }
+              });
+            });
           }
         } else {
           state.user = null; state.profile = null;
@@ -469,7 +575,6 @@
         }
       } catch(e) {
         console.error('Auth state error:', e);
-        // If Firestore fails, still show auth screen so user isn't stuck
         if (!state.user) showAuth('login');
         else toast('Error loading profile: ' + e.message, {kind:'error'});
       } finally {
